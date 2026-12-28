@@ -53,7 +53,8 @@ Al subir una etiqueta `v0.2.0`, el flujo **Publicar launcher** compila el instal
 | Nombre | Tipo | Valor |
 | --- | --- | --- |
 | `CATALOG_PUBLIC_KEY` | variable | La que muestra `publish keygen` |
-| `UPLOAD_TOKEN` | secreto | La misma clave de subida que usa el servidor |
+| `R2_ACCOUNT_ID` | variable | Identificador de la cuenta de Cloudflare |
+| `R2_ACCESS_KEY_ID` y `R2_SECRET_ACCESS_KEY` | secretos | Los del mismo token de R2 que usa `ecg-infra-catalog` |
 | `UPDATER_PUBLIC_KEY` | variable | La que muestra `publish keygen` |
 | `TAURI_SIGNING_PRIVATE_KEY` | secreto | Contenido de `launcher.key` |
 
