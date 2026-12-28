@@ -1,0 +1,37 @@
+# Publica una versión del launcher al subir una etiqueta como v0.2.0.
+name: Publicar launcher
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+        working-directory: app
+      - name: Compilar y firmar
+        working-directory: app
+        env:
+          CATALOG_URL: ${{ vars.CATALOG_URL }}
+          CATALOG_PUBLIC_KEY: ${{ vars.CATALOG_PUBLIC_KEY }}
+          UPDATER_PUBLIC_KEY: ${{ vars.UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          node ../scripts/release-config.mjs > release.conf.json
+          npm run tauri -- build --config release.conf.json
+      - name: Subir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/latest-json.mjs target/release/bundle/nsis > latest.json
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Launcher $GITHUB_REF_NAME" \
+            latest.json target/release/bundle/nsis/*-setup.exe

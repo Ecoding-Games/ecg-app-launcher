@@ -1,0 +1,52 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { relaunch } from "@tauri-apps/plugin-process";
+import { check } from "@tauri-apps/plugin-updater";
+
+export interface Game {
+  id: string;
+  name: string;
+  description: string;
+  cover: string | null;
+  /** Versión publicada; null si no existe para este sistema. */
+  version: string | null;
+  notes: string;
+  installed: string | null;
+  updateAvailable: boolean;
+  running: boolean;
+}
+
+export interface Library {
+  games: Game[];
+  offline: boolean;
+}
+
+export interface Progress {
+  id: string;
+  done: number;
+  total: number;
+}
+
+export const library = () => invoke<Library>("library");
+export const install = (id: string) => invoke<void>("install", { id });
+export const uninstall = (id: string) => invoke<void>("uninstall", { id });
+export const launch = (id: string) => invoke<void>("launch", { id });
+
+export const onProgress = (run: (p: Progress) => void) =>
+  listen<Progress>("progress", (e) => run(e.payload));
+export const onExit = (run: () => void) => listen("game-exited", run);
+
+/** Descarga la versión nueva del launcher y devuelve cómo aplicarla. */
+export async function launcherUpdate(): Promise<{ version: string; apply(): Promise<void> } | null> {
+  if (!(await invoke<boolean>("updater_enabled"))) return null;
+  const update = await check();
+  if (!update) return null;
+  await update.download();
+  return {
+    version: update.version,
+    async apply() {
+      await update.install();
+      await relaunch();
+    },
+  };
+}
