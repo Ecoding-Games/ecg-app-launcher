@@ -12,7 +12,7 @@ Launcher de escritorio de Ecoding Games. Instala, actualiza, repara y abre los j
 
 El launcher lee `catalog.json` y verifica su firma. El catálogo apunta a un manifiesto por versión, y el manifiesto lista cada archivo con su hash. Al actualizar, copia los archivos que no cambiaron y descarga solo el resto. La versión nueva se prepara en otra carpeta; si algo falla, la anterior sigue funcionando.
 
-Los archivos publicados se llaman como su hash y van todos en una carpeta plana. Sirve cualquier servidor estático, incluidos los archivos de un release de GitHub.
+Los archivos publicados se llaman como su hash y van todos en una carpeta plana. Los sirve `https://games.ecoding.pe`, cuyo código está en `ecg-infra-catalog`.
 
 ## Desarrollo
 
@@ -52,7 +52,6 @@ Al subir una etiqueta `v0.2.0`, el flujo **Publicar launcher** compila el instal
 
 | Nombre | Tipo | Valor |
 | --- | --- | --- |
-| `CATALOG_URL` | variable | Dirección del catálogo |
 | `CATALOG_PUBLIC_KEY` | variable | La que muestra `publish keygen` |
 | `UPDATER_PUBLIC_KEY` | variable | Clave pública de `npm run tauri signer generate` |
 | `TAURI_SIGNING_PRIVATE_KEY` | secreto | Clave privada de ese mismo comando |

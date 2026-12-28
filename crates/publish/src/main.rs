@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{bail, ensure, Context, Result};
 use clap::{Args, Parser, Subcommand};
@@ -214,7 +215,9 @@ impl Store {
     }
 
     fn save(&mut self) -> Result<()> {
-        self.catalog.sequence += 1;
+        // La hora evita que el número retroceda si alguna vez se rehace el catálogo desde cero.
+        let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+        self.catalog.sequence = now.max(self.catalog.sequence + 1);
         self.catalog.validate()?;
         let content = serde_json::to_string(&self.catalog)?;
         let signature =

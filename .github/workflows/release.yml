@@ -20,7 +20,7 @@ jobs:
       - name: Compilar y firmar
         working-directory: app
         env:
-          CATALOG_URL: ${{ vars.CATALOG_URL }}
+          CATALOG_URL: https://games.ecoding.pe
           CATALOG_PUBLIC_KEY: ${{ vars.CATALOG_PUBLIC_KEY }}
           UPDATER_PUBLIC_KEY: ${{ vars.UPDATER_PUBLIC_KEY }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
