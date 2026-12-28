@@ -19,8 +19,8 @@ Los archivos publicados se llaman como su hash y van todos en una carpeta plana.
 Hace falta Rust, Node 22 y, en Windows, las [herramientas de compilación de C++](https://v2.tauri.app/start/prerequisites/).
 
 ```sh
-cargo run -p publish -- keygen --out dev.key      # una sola vez; muestra la clave pública
-cargo run -p publish -- add --key-file dev.key --meta ../mi-juego/launcher.json \
+cargo run -p publish -- keygen                    # una sola vez; muestra las claves públicas
+cargo run -p publish -- add --key-file catalog.key --meta ../mi-juego/launcher.json \
   --version 1.0.0 --build ../mi-juego/build/windows --executable juego.exe
 npx serve -l 8800 dist                            # sirve el catálogo de prueba
 
@@ -48,13 +48,13 @@ Para volver a una versión anterior: `publish channel --game mi-juego --version 
 
 ## Publicar el launcher
 
-Al subir una etiqueta `v0.2.0`, el flujo **Publicar launcher** compila el instalador y lo publica. Configura antes, en *Settings → Secrets and variables → Actions*:
+Al subir una etiqueta `v0.2.0`, el flujo **Publicar launcher** compila el instalador y lo sube a `https://games.ecoding.pe`. Los jugadores lo descargan de `https://games.ecoding.pe/download`, y los launchers instalados se actualizan solos. Configura antes, en *Settings → Secrets and variables → Actions*:
 
 | Nombre | Tipo | Valor |
 | --- | --- | --- |
 | `CATALOG_PUBLIC_KEY` | variable | La que muestra `publish keygen` |
-| `UPDATER_PUBLIC_KEY` | variable | Clave pública de `npm run tauri signer generate` |
-| `TAURI_SIGNING_PRIVATE_KEY` | secreto | Clave privada de ese mismo comando |
-| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | secreto | Su contraseña |
+| `UPLOAD_TOKEN` | secreto | La misma clave de subida que usa el servidor |
+| `UPDATER_PUBLIC_KEY` | variable | La que muestra `publish keygen` |
+| `TAURI_SIGNING_PRIVATE_KEY` | secreto | Contenido de `launcher.key` |
 
 Guarda copia de las dos claves privadas fuera de GitHub. Si se pierden, los launchers ya instalados no podrán recibir actualizaciones.

@@ -1,21 +1,21 @@
+# Linux y sin compilar la ventana: en repositorios privados cada minuto cuenta.
 name: CI
 on:
   pull_request:
   push:
     branches: [main]
+    paths-ignore: ["**.md"]
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
 permissions:
   contents: read
 jobs:
   test:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
       - uses: Swatinem/rust-cache@v2
-      - run: npm ci
+      - run: npm ci && npm run check && npm run build
         working-directory: app
-      - run: npm run check && npm run build
-        working-directory: app
-        shell: bash
-      - run: cargo test --locked --workspace
+      - run: cargo test --locked -p launcher-core -p publish

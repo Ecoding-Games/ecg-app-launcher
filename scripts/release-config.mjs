@@ -5,7 +5,6 @@ const need = (name) => {
   return value;
 };
 
-need("CATALOG_URL");
 need("CATALOG_PUBLIC_KEY");
 
 console.log(
@@ -15,9 +14,7 @@ console.log(
     plugins: {
       updater: {
         pubkey: need("UPDATER_PUBLIC_KEY"),
-        endpoints: [
-          `https://github.com/${need("GITHUB_REPOSITORY")}/releases/latest/download/latest.json`,
-        ],
+        endpoints: [`${need("CATALOG_URL")}/launcher.json`],
         windows: { installMode: "passive" },
       },
     },

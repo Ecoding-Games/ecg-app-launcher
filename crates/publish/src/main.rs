@@ -7,11 +7,12 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{bail, ensure, Context, Result};
+use base64::{engine::general_purpose::STANDARD, Engine};
 use clap::{Args, Parser, Subcommand};
 use launcher_core::catalog::{
     Blob, Catalog, FileEntry, Game, Manifest, SignedCatalog, Version, CATALOG_FILE, SCHEMA,
 };
-use minisign::{KeyPair, PublicKey, SecretKey, SecretKeyBox};
+use minisign::{KeyAlgorithm, KeyPair, PublicKey, SecretKey, SecretKeyBox};
 use serde::Deserialize;
 
 #[derive(Parser)]
@@ -23,9 +24,10 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Crea el par de claves que firma el catálogo
+    /// Crea las claves que firman el catálogo (catalog.key) y el launcher (launcher.key)
     Keygen {
-        #[arg(long, default_value = "catalog.key")]
+        /// Carpeta donde guardarlas
+        #[arg(long, default_value = ".")]
         out: PathBuf,
     },
     /// Agrega una versión exportada de un juego
@@ -107,11 +109,21 @@ fn main() -> Result<()> {
 }
 
 fn keygen(out: &Path) -> Result<()> {
-    ensure!(!out.exists(), "{} ya existe; no se sobrescribe", out.display());
-    let pair = KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519)?;
-    write_private(out, &pair.sk.to_box(None)?.to_string())?;
-    println!("Clave privada: {} (guárdala en un lugar seguro)", out.display());
-    println!("Clave pública: {}", pair.pk.to_base64());
+    let (catalog, launcher) = (out.join("catalog.key"), out.join("launcher.key"));
+    for path in [&catalog, &launcher] {
+        ensure!(!path.exists(), "{} ya existe; no se sobrescribe", path.display());
+    }
+    let pair = KeyPair::generate_unencrypted_keypair(KeyAlgorithm::Ed25519)?;
+    write_private(&catalog, &pair.sk.to_box(None)?.to_string())?;
+    println!("CATALOG_PUBLIC_KEY = {}", pair.pk.to_base64());
+
+    // Tauri espera la clave cifrada, aunque sea sin contraseña, y en base64.
+    let pair = KeyPair::generate_encrypted_keypair(KeyAlgorithm::Ed25519, Some(String::new()))?;
+    write_private(&launcher, &STANDARD.encode(pair.sk.to_box(None)?.to_string()))?;
+    println!("UPDATER_PUBLIC_KEY = {}", STANDARD.encode(pair.pk.to_box()?.to_string()));
+
+    println!("\nLas claves privadas quedaron en {} y {}.", catalog.display(), launcher.display());
+    println!("Guarda una copia segura y no las compartas. Las públicas sí se pueden compartir.");
     Ok(())
 }
 
