@@ -11,7 +11,15 @@
   },
   "app": {
     "windows": [
-      { "title": "eGames", "width": 1080, "height": 720, "minWidth": 760, "minHeight": 520 }
+      {
+        "title": "eGames",
+        "width": 1180,
+        "height": 740,
+        "minWidth": 760,
+        "minHeight": 520,
+        "decorations": false,
+        "backgroundColor": "#140f12"
+      }
     ],
     "security": {
       "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"

@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check } from "@tauri-apps/plugin-updater";
 
@@ -35,6 +36,9 @@ export const launch = (id: string) => invoke<void>("launch", { id });
 export const onProgress = (run: (p: Progress) => void) =>
   listen<Progress>("progress", (e) => run(e.payload));
 export const onExit = (run: () => void) => listen("game-exited", run);
+
+/** La ventana no usa el marco de Windows: estos controles los dibuja la interfaz. */
+export const appWindow = getCurrentWindow();
 
 /** Descarga la versión nueva del launcher y devuelve cómo aplicarla. */
 export async function launcherUpdate(): Promise<{ version: string; apply(): Promise<void> } | null> {

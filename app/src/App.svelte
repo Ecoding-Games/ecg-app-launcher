@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { fade } from "svelte/transition";
   import * as api from "./api";
+  import TitleBar from "./TitleBar.svelte";
+  import { hueFromCover, hueFromId } from "./mood";
 
   let games = $state<api.Game[]>([]);
   let selectedId = $state<string | null>(null);
@@ -16,6 +19,21 @@
   const percent = $derived(
     working && working.total > 0 ? Math.floor((working.done / working.total) * 100) : 0,
   );
+
+  const idle = $derived(working === null && !offline);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let coverHues = $state<Record<string, number>>({});
+  const hue = $derived(game ? (coverHues[game.id] ?? hueFromId(game.id)) : 280);
+
+  $effect(() => {
+    const { id, cover } = game ?? {};
+    if (!id || !cover) return;
+    hueFromCover(cover).then(
+      (found) => found !== null && (coverHues[id] = found),
+      (e) => console.error("No se pudo leer el color de la portada", e),
+    );
+  });
 
   onMount(() => {
     const listeners = [
@@ -93,103 +111,126 @@
   }
 </script>
 
-<aside>
-  <h1>eGames</h1>
-  <nav aria-label="Juegos">
-    {#each games as g (g.id)}
-      <button
-        class="entry"
-        aria-current={g.id === game?.id ? "true" : undefined}
-        onclick={() => select(g.id)}
-      >
-        {#if g.cover}<img src={g.cover} alt="" />{:else}<span class="blank"></span>{/if}
-        <span><strong>{g.name}</strong><small>{status(g)}</small></span>
-      </button>
-    {/each}
-  </nav>
-  <button class="quiet" onclick={refresh} disabled={loading || working !== null}>
-    {loading ? "Buscando…" : "Buscar actualizaciones"}
-  </button>
-</aside>
+<div class="shell" style:--hue={hue}>
+  {#key game?.id}
+    <div class={["scene", { still: game?.running }]} transition:fade={{ duration: calm ? 0 : 450 }} aria-hidden="true">
+      {#if game?.cover}
+        <img class="glow" src={game.cover} alt="" />
+        <div class="art"><img src={game.cover} alt="" /></div>
+      {/if}
+    </div>
+  {/key}
 
-<main>
-  {#if update}
-    <p class="notice">
-      Hay una versión nueva del launcher ({update.version}).
-      <button onclick={() => attempt(update!.apply)} disabled={working !== null}>
-        Reiniciar y actualizar
-      </button>
-    </p>
-  {/if}
-  {#if offline}
-    <p class="notice">Sin conexión. Puedes jugar lo que ya tienes instalado.</p>
-  {/if}
-  {#if error}
-    <p class="notice bad" role="alert">{error}</p>
-  {/if}
+  <TitleBar>
+    {#if offline}<span class="offline">Sin conexión</span>{/if}
+    <button class="quiet" onclick={refresh} disabled={loading || working !== null}>
+      {loading ? "Buscando…" : "Buscar actualizaciones"}
+    </button>
+  </TitleBar>
 
-  {#if game}
-    <article>
-      {#if game.cover}<img class="cover" src={game.cover} alt="" />{/if}
-      <h2>{game.name}</h2>
-      <p class="description">{game.description}</p>
+  <main>
+    <div class="notices">
+      {#if update}
+        <p class="notice">
+          eGames {update.version} está listo.
+          <button onclick={() => attempt(update!.apply)} disabled={working !== null}>
+            Reiniciar y actualizar
+          </button>
+        </p>
+      {/if}
+      {#if error}<p class="notice bad" role="alert">{error}</p>{/if}
+    </div>
 
-      <div class="actions">
-        {#if busy && working}
-          <div class="progress">
-            <progress max="100" value={working.total ? percent : undefined}>{percent}%</progress>
-            <span>
-              {#if working.total}
-                {megabytes(working.done)} de {megabytes(working.total)} MB
+    {#if game}
+      {#key game.id}
+        <article>
+          <div class="pitch">
+            <h2 class={{ long: game.name.length > 12 }}>{game.name}</h2>
+            <p class="description">{game.description}</p>
+
+            <div class="actions">
+              {#if busy && working}
+                <div
+                  class="cta loading"
+                  role="progressbar"
+                  aria-label="Descargando {game.name}"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow={working.total ? percent : undefined}
+                  style:--done="{percent}%"
+                >
+                  <strong>{working.total ? `${percent} %` : "Preparando…"}</strong>
+                  {#if working.total}
+                    <small>{megabytes(working.done)} de {megabytes(working.total)} MB</small>
+                  {/if}
+                </div>
+              {:else if game.running}
+                <div class="cta playing"><strong>Jugando</strong></div>
+              {:else if game.updateAvailable}
+                <button class="cta" onclick={() => install(game.id)} disabled={!idle}>
+                  <strong>Actualizar</strong>
+                </button>
+                <button class="alt" onclick={() => play(game.id)}>Jugar la {game.installed}</button>
+              {:else if game.installed}
+                <button class="cta" onclick={() => play(game.id)}><strong>Jugar</strong></button>
+              {:else if game.version}
+                <button class="cta" onclick={() => install(game.id)} disabled={!idle}>
+                  <strong>Instalar</strong>
+                </button>
               {:else}
-                Preparando…
+                <p>Este juego todavía no está disponible para tu sistema.</p>
               {/if}
-            </span>
+            </div>
+
+            <div class="manage">
+              {#if game.installed && !busy && !game.running}
+                {#if confirming}
+                  <span>¿Desinstalar? Tus partidas se conservan.</span>
+                  <button class="quiet" onclick={() => uninstall(game.id)}>Sí, desinstalar</button>
+                  <button class="quiet" onclick={() => (confirming = false)}>Cancelar</button>
+                {:else}
+                  <span>Versión {game.installed}</span>
+                  {#if !game.updateAvailable && game.version}
+                    <button class="quiet" onclick={() => install(game.id)} disabled={!idle}>Reparar</button>
+                  {/if}
+                  <button class="quiet" onclick={() => (confirming = true)} disabled={working !== null}>
+                    Desinstalar
+                  </button>
+                {/if}
+              {/if}
+            </div>
           </div>
-        {:else if game.running}
-          <button class="primary" disabled>Jugando</button>
-        {:else if game.updateAvailable}
-          <button class="primary" onclick={() => install(game.id)} disabled={working !== null || offline}>
-            Actualizar a {game.version}
-          </button>
-          <button onclick={() => play(game.id)}>Jugar {game.installed}</button>
-        {:else if game.installed}
-          <button class="primary" onclick={() => play(game.id)}>Jugar</button>
-        {:else if game.version}
-          <button class="primary" onclick={() => install(game.id)} disabled={working !== null || offline}>
-            Instalar
-          </button>
-        {:else}
-          <p>Este juego todavía no está disponible para tu sistema.</p>
-        {/if}
-      </div>
 
-      {#if game.version && game.notes}
-        <h3>Novedades de la versión {game.version}</h3>
-        <p class="notes">{game.notes}</p>
-      {/if}
-
-      {#if game.installed && !busy && !game.running}
-        <footer>
-          <span>Versión instalada: {game.installed}</span>
-          {#if confirming}
-            <span>¿Desinstalar? Tus partidas se conservan.</span>
-            <button class="quiet" onclick={() => uninstall(game.id)}>Sí, desinstalar</button>
-            <button class="quiet" onclick={() => (confirming = false)}>Cancelar</button>
-          {:else}
-            {#if !game.updateAvailable && game.version}
-              <button class="quiet" onclick={() => install(game.id)} disabled={working !== null || offline}>
-                Reparar
-              </button>
-            {/if}
-            <button class="quiet" onclick={() => (confirming = true)} disabled={working !== null}>
-              Desinstalar
-            </button>
+          {#if game.version && game.notes}
+            <section class="news">
+              <h3>Novedades de la {game.version}</h3>
+              <p>{game.notes}</p>
+            </section>
           {/if}
-        </footer>
-      {/if}
-    </article>
-  {:else if !loading && !error}
-    <p>Todavía no hay juegos publicados.</p>
+        </article>
+      {/key}
+    {:else if !loading && !error}
+      <p class="empty">Todavía no hay juegos publicados.</p>
+    {/if}
+  </main>
+
+  {#if games.length > 1}
+    <nav aria-label="Juegos">
+      {#each games as g (g.id)}
+        <button
+          class={["tile", { fresh: g.updateAvailable }]}
+          aria-current={g.id === game?.id ? "true" : undefined}
+          style:--hue={coverHues[g.id] ?? hueFromId(g.id)}
+          onclick={() => select(g.id)}
+        >
+          <span class={["thumb", { absent: !g.installed }]}>
+            {#if g.cover}<img src={g.cover} alt="" />{:else}<b aria-hidden="true">{g.name[0]}</b>{/if}
+            {#if working?.id === g.id}<i style:width="{percent}%"></i>{/if}
+          </span>
+          <strong>{g.name}</strong>
+          <small>{status(g)}</small>
+        </button>
+      {/each}
+    </nav>
   {/if}
-</main>
+</div>

@@ -41,6 +41,7 @@ Pruebas: `cargo test --workspace` y `npm run check` dentro de `app/`.
    ```
 
    El `id` no se cambia después de publicar.
+   La portada llena la ventana del launcher: usa 2560 × 1100 px, con lo importante lejos del borde inferior, que se funde con el fondo.
 2. En la exportación de Windows, desactiva **Embed PCK** y fija **File Version** y **Product Version** en `1.0.0.0`. Si se dejan vacíos, Godot escribe la versión del proyecto en el `.exe` y cada actualización vuelve a descargar unos 100 MB del motor. Con esto solo cambia el `.pck`.
 3. Fija `application/config/custom_user_dir_name` antes de la primera versión, para que las partidas no cambien de carpeta.
 
