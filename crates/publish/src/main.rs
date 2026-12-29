@@ -75,6 +75,9 @@ struct Add {
     /// Ejecutable dentro de esa carpeta
     #[arg(long)]
     executable: String,
+    /// Identificador del paquete, solo para Android (por ejemplo pe.ecoding.mijuego)
+    #[arg(long, required_if_eq("platform", "android-aarch64"))]
+    package: Option<String>,
     #[arg(long, default_value = "")]
     notes: String,
     #[arg(long, default_value = "stable")]
@@ -150,7 +153,7 @@ fn add(args: Add) -> Result<()> {
         let name = parts.context("Hay un archivo con nombre no válido")?.join("/");
         files.push(FileEntry { path: name, blob: store.put(&read(&path)?)? });
     }
-    let manifest = serde_json::to_vec(&Manifest { executable: args.executable, files })?;
+    let manifest = serde_json::to_vec(&Manifest { executable: args.executable, package: args.package, files })?;
     Manifest::parse(&manifest)?;
     let build = store.put(&manifest)?;
     let cover = match &meta.cover {

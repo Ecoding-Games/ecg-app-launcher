@@ -65,7 +65,7 @@ impl Server {
             .iter()
             .map(|(path, data)| FileEntry { path: path.to_string(), blob: self.put(data) })
             .collect();
-        let manifest = Manifest { executable: "game.exe".into(), files };
+        let manifest = Manifest { executable: "game.exe".into(), package: None, files };
         let build = self.put(&serde_json::to_vec(&manifest).unwrap());
         let builds = BTreeMap::from([(current_platform(), build)]);
         self.sequence += 1;
@@ -252,4 +252,39 @@ fn unsafe_paths_are_rejected() {
     }
     assert!(check_name("id", "..").is_err());
     assert!(check_name("id", "a/b").is_err());
+}
+
+#[tokio::test]
+async fn cancelled_install_keeps_previous_version_and_download() {
+    let (mut server, root) = (Server::start().await, tempfile::tempdir().unwrap());
+    let library = server.library(root.path());
+    server.publish("1.0.0", &[("game.exe", b"uno")]);
+    install(&library).await.unwrap();
+    server.publish("2.0.0", &[("game.exe", b"dos")]);
+    let catalog = library.refresh().await.unwrap().catalog;
+    let game = catalog.game("demo").unwrap();
+
+    let staged = library.stage(game, DEFAULT_CHANNEL, &mut |_| ()).await.unwrap();
+    library.shelve(&staged).await;
+    assert_eq!(library.installed("demo").await.unwrap().version, "1.0.0");
+    assert_eq!(read_game(root.path(), "game.exe"), b"uno");
+
+    server.requests();
+    install(&library).await.unwrap();
+    assert_eq!(read_game(root.path(), "game.exe"), b"dos");
+    let exe = Blob::of(b"dos").sha256;
+    assert!(server.requests().iter().all(|(name, _)| *name != exe), "no debe bajar el juego otra vez");
+}
+
+#[tokio::test]
+async fn discarded_package_still_counts_as_installed() {
+    let (mut server, root) = (Server::start().await, tempfile::tempdir().unwrap());
+    let library = server.library(root.path());
+    server.publish("1.0.0", &[("game.exe", b"uno")]);
+    let catalog = library.refresh().await.unwrap().catalog;
+    let staged = library.stage(catalog.game("demo").unwrap(), DEFAULT_CHANNEL, &mut |_| ()).await.unwrap();
+    library.activate("demo", &staged).await.unwrap();
+    library.discard_files(&staged).await;
+    assert!(!library.staged_executable("demo", &staged).exists());
+    assert_eq!(library.installed("demo").await.unwrap().version, "1.0.0");
 }

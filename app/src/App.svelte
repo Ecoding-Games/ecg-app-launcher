@@ -20,6 +20,11 @@
     working && working.total > 0 ? Math.floor((working.done / working.total) * 100) : 0,
   );
 
+  /** Descarga completa: falta que Android termine o que el jugador confirme. */
+  const installing = $derived(
+    api.android && working !== null && working.total > 0 && working.done >= working.total,
+  );
+
   const idle = $derived(working === null && !offline);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -47,7 +52,15 @@
       (found) => (update = found),
       (e) => console.error("No se pudo buscar la actualización del launcher", e),
     );
-    return () => listeners.forEach((l) => void l.then((stop) => stop()));
+    // Al volver a eGames, el jugador pudo haber quitado un juego desde el teléfono.
+    const resumed = () => {
+      if (api.android && !document.hidden && working === null) void refresh();
+    };
+    document.addEventListener("visibilitychange", resumed);
+    return () => {
+      document.removeEventListener("visibilitychange", resumed);
+      listeners.forEach((l) => void l.then((stop) => stop()));
+    };
   });
 
   async function refresh() {
@@ -90,7 +103,8 @@
     await attempt(async () => {
       await api.launch(id);
       const started = games.find((g) => g.id === id);
-      if (started) started.running = true;
+      // Android no avisa cuándo se cierra el juego.
+      if (started && !api.android) started.running = true;
     });
   }
 
@@ -159,8 +173,8 @@
                   aria-valuenow={working.total ? percent : undefined}
                   style:--done="{percent}%"
                 >
-                  <strong>{working.total ? `${percent} %` : "Preparando…"}</strong>
-                  {#if working.total}
+                  <strong>{installing ? "Instalando…" : working.total ? `${percent} %` : "Preparando…"}</strong>
+                  {#if working.total && !installing}
                     <small>{megabytes(working.done)} de {megabytes(working.total)} MB</small>
                   {/if}
                 </div>
@@ -185,7 +199,11 @@
             <div class="manage">
               {#if game.installed && !busy && !game.running}
                 {#if confirming}
-                  <span>¿Desinstalar? Tus partidas se conservan.</span>
+                  <span>
+                    {api.android
+                      ? "¿Desinstalar? También se borrarán tus partidas."
+                      : "¿Desinstalar? Tus partidas se conservan."}
+                  </span>
                   <button class="quiet" onclick={() => uninstall(game.id)}>Sí, desinstalar</button>
                   <button class="quiet" onclick={() => (confirming = false)}>Cancelar</button>
                 {:else}

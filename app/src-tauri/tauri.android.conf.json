@@ -1,0 +1,5 @@
+{
+  "identifier": "pe.ecoding.egames",
+  "app": { "windows": [{ "title": "eGames", "backgroundColor": "#140f12" }] },
+  "bundle": { "icon": ["icons/icon.png"] }
+}

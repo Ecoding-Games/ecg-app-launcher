@@ -127,6 +127,36 @@ nav { display: flex; gap: 1rem; padding: 0.5rem 3rem 1.25rem; overflow-x: auto; 
   .thumb { aspect-ratio: 16 / 6; }
   main { padding-bottom: 1rem; }
 }
+/* Teléfono: todo en una columna y a la altura del pulgar. */
+@media (max-width: 600px) {
+  :root { font-size: 16px; }
+  .shell { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .titlebar { height: 3.5rem; padding-right: 0.5rem; }
+  .art, .shell:has(nav) .art { height: 48%; }
+  main { padding: 0.75rem 1.25rem 1rem; }
+  article { flex-direction: column; align-items: stretch; gap: 1.25rem; margin-top: auto; padding-top: 30vh; }
+  .pitch, .news { flex: none; max-width: none; }
+  h2 { font-size: 3.5rem; }
+  h2.long { font-size: 2.6rem; }
+  .description { font-size: 1rem; }
+  .actions { margin-top: 1rem; }
+  .cta, .cta.loading, .alt { width: 100%; min-width: 0; }
+  .alt { height: 3rem; }
+  .quiet { min-height: 2.75rem; }
+  .news p { max-height: none; }
+  nav { gap: 0.75rem; padding: 0.5rem 1.25rem 1rem; }
+  .tile { width: 8.5rem; }
+}
+/* Teléfono acostado. */
+@media (max-height: 480px) and (min-width: 601px) {
+  .shell { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  main { padding: 0.5rem 1.5rem; }
+  h2, h2.long { font-size: 2.5rem; }
+  .actions { margin-top: 0.75rem; }
+  .cta { height: 3.25rem; }
+  nav { padding: 0.25rem 1.5rem 0.5rem; }
+  .tile { width: 7rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
 }

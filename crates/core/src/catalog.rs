@@ -60,6 +60,9 @@ pub struct Blob {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Manifest {
     pub executable: String,
+    /// Identificador del paquete; solo en Android, donde `executable` es el APK.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub package: Option<String>,
     pub files: Vec<FileEntry>,
 }
 

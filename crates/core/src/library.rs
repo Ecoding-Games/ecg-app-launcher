@@ -18,7 +18,7 @@ use sha2::{Digest, Sha256};
 use tokio::fs;
 
 use crate::catalog::{hex, Blob, Catalog, Game, Manifest, SignedCatalog, CATALOG_FILE};
-use crate::fetch::{hash_into, Remote};
+use crate::fetch::{hash_into, partial_path, Remote};
 use crate::{current_platform, Error, Result};
 
 pub const DEFAULT_CHANNEL: &str = "stable";
@@ -37,6 +37,15 @@ pub struct Installed {
     pub build: String,
     pub dir: String,
     pub executable: String,
+    /// Paquete de Android; en los demás sistemas no existe.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub package: Option<String>,
+}
+
+/// Versión descargada y verificada que todavía no es la activa.
+pub struct Staged {
+    pub installed: Installed,
+    files: Vec<(PathBuf, Blob)>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -114,13 +123,25 @@ impl Library {
         Ok(self.game_dir(id).join(installed.dir).join(installed.executable))
     }
 
-    /// Instala, actualiza o repara: solo descarga los archivos que faltan o cambiaron.
+    /// Instala, actualiza o repara.
     pub async fn install(
         &self,
         game: &Game,
         channel: &str,
         on_progress: &mut (dyn FnMut(Progress) + Send),
     ) -> Result<Installed> {
+        let staged = self.stage(game, channel, on_progress).await?;
+        self.activate(&game.id, &staged).await?;
+        Ok(staged.installed)
+    }
+
+    /// Prepara la versión publicada: solo descarga los archivos que faltan o cambiaron.
+    pub async fn stage(
+        &self,
+        game: &Game,
+        channel: &str,
+        on_progress: &mut (dyn FnMut(Progress) + Send),
+    ) -> Result<Staged> {
         let platform = current_platform();
         let (version, _, build) = game.build(channel, &platform).ok_or(Error::NotAvailable)?;
         let manifest = Manifest::parse(&self.remote.small_blob(build).await?)?;
@@ -172,11 +193,39 @@ impl Library {
             build: build.sha256.clone(),
             dir,
             executable: manifest.executable,
+            package: manifest.package,
         };
-        let record = serde_json::to_vec_pretty(&installed).map_err(std::io::Error::from)?;
-        write_atomic(&game_dir.join(INSTALLED_FILE), &record).await?;
-        self.clean(&game.id, Some(&installed)).await;
-        Ok(installed)
+        let files = manifest.files.into_iter().map(|f| (target.join(f.path), f.blob)).collect();
+        Ok(Staged { installed, files })
+    }
+
+    /// Ruta absoluta del ejecutable (o APK) de una versión preparada.
+    pub fn staged_executable(&self, id: &str, staged: &Staged) -> PathBuf {
+        self.game_dir(id).join(&staged.installed.dir).join(&staged.installed.executable)
+    }
+
+    /// Convierte la versión preparada en la activa.
+    pub async fn activate(&self, id: &str, staged: &Staged) -> Result<()> {
+        let record = serde_json::to_vec_pretty(&staged.installed).map_err(std::io::Error::from)?;
+        write_atomic(&self.game_dir(id).join(INSTALLED_FILE), &record).await?;
+        self.clean(id, Some(&staged.installed)).await;
+        Ok(())
+    }
+
+    /// Android guarda su propia copia del APK: borrar la nuestra evita ocupar el doble.
+    pub async fn discard_files(&self, staged: &Staged) {
+        for (path, _) in &staged.files {
+            let _ = fs::remove_file(path).await;
+        }
+    }
+
+    /// Devuelve los archivos a la carpeta de descargas, para no bajarlos otra vez
+    /// si el jugador cancela la instalación y luego se arrepiente.
+    pub async fn shelve(&self, staged: &Staged) {
+        let downloads = self.root.join("downloads");
+        for (path, blob) in &staged.files {
+            let _ = fs::rename(path, partial_path(&downloads, blob)).await;
+        }
     }
 
     /// Borra los archivos del juego. Las partidas viven en `user://` y no se tocan.

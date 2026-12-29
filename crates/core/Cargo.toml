@@ -7,12 +7,19 @@ license.workspace = true
 [dependencies]
 futures-util = "0.3"
 minisign-verify = "0.3"
-reqwest = { version = "0.13", default-features = false, features = ["native-tls", "stream"] }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 thiserror = "2"
 tokio.workspace = true
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "stream"] }
+
+# Android no ofrece OpenSSL: se usa rustls con las raíces de Mozilla incluidas.
+[target.'cfg(target_os = "android")'.dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "stream"] }
+webpki-root-certs = "1"
 
 [dev-dependencies]
 minisign = "0.11"

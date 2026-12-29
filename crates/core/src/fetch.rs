@@ -28,8 +28,15 @@ impl Remote {
         let http = reqwest::Client::builder()
             .https_only(!local)
             .connect_timeout(Duration::from_secs(15))
-            .read_timeout(Duration::from_secs(30))
-            .build()?;
+            .read_timeout(Duration::from_secs(30));
+        #[cfg(target_os = "android")]
+        let http = http.tls_certs_only(
+            webpki_root_certs::TLS_SERVER_ROOT_CERTS
+                .iter()
+                .map(|der| reqwest::Certificate::from_der(der))
+                .collect::<std::result::Result<Vec<_>, _>>()?,
+        );
+        let http = http.build()?;
         Ok(Self { base: base.trim_end_matches('/').to_owned(), http })
     }
 
@@ -61,7 +68,7 @@ impl Remote {
         on_progress: &mut (dyn FnMut(u64) + Send),
     ) -> Result<()> {
         fs::create_dir_all(partial_dir).await?;
-        let partial = partial_dir.join(format!("{}.part", blob.sha256));
+        let partial = partial_path(partial_dir, blob);
         let mut attempt = 0;
         loop {
             let error = match self.resume(blob, &partial, on_progress).await {
@@ -143,6 +150,10 @@ impl Remote {
     fn get(&self, name: &str) -> reqwest::RequestBuilder {
         self.http.get(format!("{}/{name}", self.base))
     }
+}
+
+pub(crate) fn partial_path(dir: &Path, blob: &Blob) -> PathBuf {
+    dir.join(format!("{}.part", blob.sha256))
 }
 
 /// Añade un archivo al hash y devuelve su tamaño; un archivo ausente cuenta como vacío.

@@ -1,12 +1,13 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { onMount } from "svelte";
-  import { appWindow } from "./api";
+  import { android, appWindow } from "./api";
 
   let { children }: { children: Snippet } = $props();
   let maximized = $state(false);
 
   onMount(() => {
+    if (android) return;
     const sync = async () => (maximized = await appWindow.isMaximized());
     void sync();
     const listener = appWindow.onResized(() => void sync());
@@ -20,6 +21,7 @@
     eGames
   </h1>
   {@render children()}
+  {#if !android}
   <div class="window">
     <button aria-label="Minimizar" onclick={() => appWindow.minimize()}>
       <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" /></svg>
@@ -36,4 +38,5 @@
       <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" /></svg>
     </button>
   </div>
+  {/if}
 </header>

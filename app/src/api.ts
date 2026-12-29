@@ -4,6 +4,9 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check } from "@tauri-apps/plugin-updater";
 
+/** En Android no hay ventana que mover y cada juego es una aplicación del teléfono. */
+export const android = import.meta.env.TAURI_ENV_PLATFORM === "android";
+
 export interface Game {
   id: string;
   name: string;
