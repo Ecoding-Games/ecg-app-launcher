@@ -178,7 +178,15 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            library, install, uninstall, launch, updater_enabled
+            library,
+            install,
+            uninstall,
+            launch,
+            updater_enabled,
+            #[cfg(target_os = "android")]
+            android::launcher_update,
+            #[cfg(target_os = "android")]
+            android::update_launcher,
         ])
         .run(context)
         .expect("no se pudo iniciar el launcher");

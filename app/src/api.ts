@@ -43,8 +43,12 @@ export const onExit = (run: () => void) => listen("game-exited", run);
 /** La ventana no usa el marco de Windows: estos controles los dibuja la interfaz. */
 export const appWindow = getCurrentWindow();
 
-/** Descarga la versión nueva del launcher y devuelve cómo aplicarla. */
+/** Versión nueva del launcher y cómo aplicarla. En Windows ya queda descargada. */
 export async function launcherUpdate(): Promise<{ version: string; apply(): Promise<void> } | null> {
+  if (android) {
+    const version = await invoke<string | null>("launcher_update");
+    return version ? { version, apply: () => invoke<void>("update_launcher") } : null;
+  }
   if (!(await invoke<boolean>("updater_enabled"))) return null;
   const update = await check();
   if (!update) return null;

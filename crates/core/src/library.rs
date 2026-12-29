@@ -279,6 +279,13 @@ impl Library {
         Ok(fs::remove_dir_all(game_dir).await?)
     }
 
+    /// Borra descargas y versiones preparadas; conserva el catálogo.
+    pub async fn clear(&self) {
+        for folder in ["games", "downloads"] {
+            let _ = fs::remove_dir_all(self.root.join(folder)).await;
+        }
+    }
+
     /// Elimina versiones que ya no están activas. Si Windows tiene un archivo en uso,
     /// queda pendiente para la próxima vez.
     async fn clean(&self, id: &str, keep: Option<&Installed>) {

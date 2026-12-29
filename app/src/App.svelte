@@ -25,7 +25,8 @@
     api.android && working !== null && working.total > 0 && working.done >= working.total,
   );
 
-  const idle = $derived(working === null && !offline);
+  let updating = $state(false);
+  const idle = $derived(working === null && !offline && !updating);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let coverHues = $state<Record<string, number>>({});
@@ -48,13 +49,12 @@
       api.onExit(() => void refresh()),
     ];
     void refresh();
-    api.launcherUpdate().then(
-      (found) => (update = found),
-      (e) => console.error("No se pudo buscar la actualización del launcher", e),
-    );
+    void findUpdate();
     // Al volver a eGames, el jugador pudo haber quitado un juego desde el teléfono.
     const resumed = () => {
-      if (api.android && !document.hidden && working === null) void refresh();
+      if (!api.android || document.hidden || working !== null || updating) return;
+      void refresh();
+      void findUpdate();
     };
     document.addEventListener("visibilitychange", resumed);
     return () => {
@@ -71,6 +71,20 @@
       offline = result.offline;
     });
     loading = false;
+  }
+
+  async function findUpdate() {
+    try {
+      update = await api.launcherUpdate();
+    } catch (e) {
+      console.error("No se pudo buscar la actualización del launcher", e);
+    }
+  }
+
+  async function applyUpdate() {
+    updating = true;
+    await attempt(update!.apply);
+    updating = false;
   }
 
   async function attempt(action: () => Promise<void>) {
@@ -137,7 +151,7 @@
 
   <TitleBar>
     {#if offline}<span class="offline">Sin conexión</span>{/if}
-    <button class="quiet" onclick={refresh} disabled={loading || working !== null}>
+    <button class="quiet" onclick={refresh} disabled={loading || working !== null || updating}>
       {loading ? "Buscando…" : "Buscar actualizaciones"}
     </button>
   </TitleBar>
@@ -146,9 +160,13 @@
     <div class="notices">
       {#if update}
         <p class="notice">
-          eGames {update.version} está listo.
-          <button onclick={() => attempt(update!.apply)} disabled={working !== null}>
-            Reiniciar y actualizar
+          {#if api.android}
+            Hay una versión nueva de eGames, la {update.version}. Se cerrará al actualizarse: vuelve a abrirlo.
+          {:else}
+            eGames {update.version} está listo.
+          {/if}
+          <button onclick={applyUpdate} disabled={working !== null || updating}>
+            {updating ? "Actualizando…" : api.android ? "Actualizar" : "Reiniciar y actualizar"}
           </button>
         </p>
       {/if}
