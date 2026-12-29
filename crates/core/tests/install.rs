@@ -288,3 +288,22 @@ async fn discarded_package_still_counts_as_installed() {
     assert!(!library.staged_executable("demo", &staged).exists());
     assert_eq!(library.installed("demo").await.unwrap().version, "1.0.0");
 }
+
+#[tokio::test]
+async fn install_finished_by_the_phone_after_a_rejection_is_recorded() {
+    let (mut server, root) = (Server::start().await, tempfile::tempdir().unwrap());
+    let library = server.library(root.path());
+    server.publish("1.0.0", &[("game.exe", b"uno")]);
+    install(&library).await.unwrap();
+    server.publish("2.0.0", &[("game.exe", b"dos")]);
+    let catalog = library.refresh().await.unwrap().catalog;
+    let staged = library.stage(catalog.game("demo").unwrap(), DEFAULT_CHANNEL, &mut |_| ()).await.unwrap();
+    library.expect("demo", &staged).await.unwrap();
+    library.shelve(&staged).await;
+
+    library.confirm("demo", "1.0.0").await.unwrap();
+    assert_eq!(library.installed("demo").await.unwrap().version, "1.0.0");
+    library.confirm("demo", "2.0.0").await.unwrap();
+    assert_eq!(library.installed("demo").await.unwrap().version, "2.0.0");
+    assert_eq!(std::fs::read_dir(root.path().join("downloads")).unwrap().count(), 0);
+}

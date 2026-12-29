@@ -19,9 +19,14 @@ fn packages(app: &AppHandle) -> State<'_, Packages<Wry>> {
 
 /// `None` si el jugador lo desinstaló desde el teléfono, aunque quede nuestro registro.
 pub async fn installed(app: &AppHandle, launcher: &Launcher, id: &str) -> Option<Installed> {
-    let installed = launcher.library.installed(id).await?;
-    let version = packages(app).version(installed.package.as_deref()?).await.ok()?;
-    version.map(|_| installed)
+    let library = &launcher.library;
+    let package = match library.installed(id).await {
+        Some(installed) => installed.package,
+        None => library.expected_package(id).await,
+    };
+    let version = packages(app).version(&package?).await.ok()??;
+    let _ = library.confirm(id, &version).await;
+    library.installed(id).await
 }
 
 pub async fn install(
@@ -35,7 +40,10 @@ pub async fn install(
     let staged = library.stage(game, DEFAULT_CHANNEL, on_progress).await.map_err(|e| e.to_string())?;
     let apk = library.staged_executable(&game.id, &staged);
     let result = match (&staged.installed.package, apk.to_str()) {
-        (Some(package), Some(apk)) => packages(app).install(package, apk).await,
+        (Some(package), Some(apk)) => {
+            library.expect(&game.id, &staged).await.map_err(|e| e.to_string())?;
+            packages(app).install(package, apk).await
+        }
         _ => Err(Error::Invalid("falta el paquete de Android".into()).to_string()),
     };
     if let Err(error) = result {

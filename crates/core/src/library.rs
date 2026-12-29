@@ -23,6 +23,7 @@ use crate::{current_platform, Error, Result};
 
 pub const DEFAULT_CHANNEL: &str = "stable";
 const INSTALLED_FILE: &str = "installed.json";
+const PENDING_FILE: &str = "pending.json";
 
 pub struct Library {
     root: PathBuf,
@@ -46,6 +47,13 @@ pub struct Installed {
 pub struct Staged {
     pub installed: Installed,
     files: Vec<(PathBuf, Blob)>,
+}
+
+/// Versión entregada al instalador de Android, a la espera de que termine.
+#[derive(Serialize, Deserialize)]
+struct Pending {
+    installed: Installed,
+    blobs: Vec<Blob>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -208,7 +216,40 @@ impl Library {
     pub async fn activate(&self, id: &str, staged: &Staged) -> Result<()> {
         let record = serde_json::to_vec_pretty(&staged.installed).map_err(std::io::Error::from)?;
         write_atomic(&self.game_dir(id).join(INSTALLED_FILE), &record).await?;
+        let _ = fs::remove_file(self.game_dir(id).join(PENDING_FILE)).await;
         self.clean(id, Some(&staged.installed)).await;
+        Ok(())
+    }
+
+    /// Anota la versión que se entrega al instalador de Android. Algunos teléfonos terminan de
+    /// instalar después de avisar que se canceló, o cuando el launcher ya se cerró.
+    pub async fn expect(&self, id: &str, staged: &Staged) -> Result<()> {
+        let blobs = staged.files.iter().map(|(_, blob)| blob.clone()).collect();
+        let pending = Pending { installed: staged.installed.clone(), blobs };
+        let record = serde_json::to_vec_pretty(&pending).map_err(std::io::Error::from)?;
+        write_atomic(&self.game_dir(id).join(PENDING_FILE), &record).await
+    }
+
+    pub async fn expected_package(&self, id: &str) -> Option<String> {
+        self.pending(id).await?.installed.package
+    }
+
+    async fn pending(&self, id: &str) -> Option<Pending> {
+        serde_json::from_slice(&fs::read(self.game_dir(id).join(PENDING_FILE)).await.ok()?).ok()
+    }
+
+    /// Da por activa la versión anotada si es la que el teléfono dice tener.
+    pub async fn confirm(&self, id: &str, version: &str) -> Result<()> {
+        let game_dir = self.game_dir(id);
+        let Some(Pending { installed, blobs }) = self.pending(id).await else { return Ok(()) };
+        if installed.version != version {
+            return Ok(());
+        }
+        fs::create_dir_all(game_dir.join(&installed.dir)).await?;
+        self.activate(id, &Staged { installed, files: Vec::new() }).await?;
+        for blob in &blobs {
+            let _ = fs::remove_file(partial_path(&self.root.join("downloads"), blob)).await;
+        }
         Ok(())
     }
 
