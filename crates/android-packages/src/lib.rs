@@ -21,6 +21,11 @@ struct Version {
 }
 
 impl<R: Runtime> Packages<R> {
+    /// Pide al jugador el permiso para instalar aplicaciones, si todavía no lo dio.
+    pub async fn allow_installs(&self) -> Result<(), String> {
+        self.call("allowInstalls", "", None).await
+    }
+
     /// Instala o actualiza. Termina cuando el sistema confirma o el jugador cancela.
     pub async fn install(&self, package: &str, apk: &str) -> Result<(), String> {
         self.call::<()>("install", package, Some(apk)).await

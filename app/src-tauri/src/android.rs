@@ -30,6 +30,7 @@ pub async fn install(
     game: &Game,
     on_progress: &mut (dyn FnMut(Progress) + Send),
 ) -> Result<(), String> {
+    packages(app).allow_installs().await?;
     let library = &launcher.library;
     let staged = library.stage(game, DEFAULT_CHANNEL, on_progress).await.map_err(|e| e.to_string())?;
     let apk = library.staged_executable(&game.id, &staged);

@@ -9,8 +9,12 @@ import android.content.IntentFilter
 import android.content.IntentSender
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
+import androidx.activity.result.ActivityResult
 import androidx.core.content.ContextCompat
+import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
@@ -50,6 +54,27 @@ class PackagesPlugin(private val activity: Activity) : Plugin(activity) {
         activity.startActivity(intent)
         invoke.resolve()
     }
+
+    /**
+     * Pide permitir que eGames instale aplicaciones, si falta. Se hace antes de descargar y no en
+     * medio de la instalación: al volver de Ajustes, Android 14 la da por cancelada.
+     */
+    @Command
+    fun allowInstalls(invoke: Invoke) {
+        if (canInstall()) return invoke.resolve()
+        val settings = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}"))
+        startActivityForResult(invoke, settings, "installsAllowed")
+    }
+
+    @ActivityCallback
+    fun installsAllowed(invoke: Invoke, @Suppress("UNUSED_PARAMETER") result: ActivityResult) {
+        // El resultado de Ajustes no es confiable: se mira el permiso.
+        if (canInstall()) invoke.resolve() else invoke.reject("Para instalar juegos, permite que eGames instale aplicaciones")
+    }
+
+    /** Antes de Android 8 el permiso era general y lo pide el propio instalador. */
+    private fun canInstall() =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O || activity.packageManager.canRequestPackageInstalls()
 
     @Command
     fun install(invoke: Invoke) {
