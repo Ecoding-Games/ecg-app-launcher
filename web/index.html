@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>eGames by Ecoding</title>
+<meta name="claude:search" content="Página de descarga de eGames, el launcher gratuito de los juegos de Ecoding para Windows. Muestra los juegos War y Sin Música con sus portadas, cómo funciona el launcher y cómo instalarlo. Fondo oscuro con botón dorado.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Descarga eGames para Windows y juega gratis War, Sin Música y los próximos juegos de Ecoding.">
+<meta name="theme-color" content="#140f12">
+<link rel="canonical" href="https://games.ecoding.pe/">
+<link rel="icon" type="image/png" href="landing/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:site_name" content="eGames by Ecoding">
+<meta property="og:title" content="Juega gratis los juegos de Ecoding">
+<meta property="og:description" content="Descarga eGames para Windows: War, Sin Música y los que vengan, en un solo lugar.">
+<meta property="og:url" content="https://games.ecoding.pe/">
+<meta property="og:image" content="https://games.ecoding.pe/landing/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="landing/lilita.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Lilita;src:url(landing/lilita.woff2)format("woff2");font-display:swap}
+@font-face{font-family:RubikV;src:url(landing/rubik.woff2)format("woff2");font-weight:300 900;font-display:swap}
+:root{--ground:#140f12;--text:#fff8f2;--quiet:#d9cbd2;--gold:#ffc94d;--gold-low:#c98512;--on-gold:#2b1a00;--display:Lilita,"Segoe UI Black",Impact,sans-serif;--gut:max(5vw,20px,(100vw - 1240px)/2)}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth;background:var(--ground)}
+body{color-scheme:dark;background:var(--ground);color:var(--text);font:17px/1.55 RubikV,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;text-wrap:balance}
+p{text-wrap:pretty}
+a{color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--text);outline-offset:4px;border-radius:6px}
+
+.top{position:absolute;z-index:2;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px var(--gut)}
+.brand{display:flex;align-items:center;gap:9px;font:26px/1 var(--display)}
+.brand svg{width:21px;fill:var(--gold)}
+.brand small{font:500 15px/1 RubikV,"Segoe UI",sans-serif;color:var(--quiet);padding-top:6px}
+.top nav{display:flex;gap:6px}
+.top nav a{padding:10px 14px;border-radius:9px;text-decoration:none;font-weight:500;text-shadow:0 1px 8px #000a}
+.top nav a:hover{background:#fff2}
+
+/* Portada: las dos carátulas cortadas con la diagonal del botón de jugar. */
+.hero{position:relative;isolation:isolate;display:grid;align-items:center;min-height:min(100svh,860px);padding:110px var(--gut) 70px;overflow:hidden}
+.art{position:absolute;z-index:-1;inset:0 0 0 44%}
+.art div{position:absolute;inset:0;background-size:auto 110%;background-repeat:no-repeat}
+.art .a{clip-path:polygon(22% 0,62.4% 0,40.4% 100%,0 100%);background-image:url(landing/sin-musica.webp);background-position:60% 0;background-size:auto 146%}
+.art .b{clip-path:polygon(63.6% 0,100% 0,100% 100%,41.6% 100%);background-image:url(landing/war.webp);background-position:80% 40%}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--ground),transparent 32%),linear-gradient(to bottom,#140f12b0,transparent 110px)}
+.pitch{max-width:min(43vw,600px)}
+h1{font-size:clamp(42px,5.4vw,76px);text-shadow:0 .05em 0 #2d1620}
+.lead{margin-top:18px;max-width:25em;font-size:clamp(17px,1.5vw,20px);color:var(--quiet)}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:30px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:68px;padding:0 32px 7px;border:0;border-radius:17px;background:var(--gold);color:var(--on-gold);font:26px/1.1 var(--display);text-decoration:none;cursor:pointer;box-shadow:inset 0 -7px 0 var(--gold-low),0 10px 26px #0007;transition:transform .12s,filter .12s}
+.cta:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.cta:active{transform:translateY(2px);box-shadow:inset 0 -3px 0 var(--gold-low);padding-bottom:3px}
+.cta svg{width:24px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.facts{color:var(--quiet);font-size:16px;line-height:1.45}
+.other{display:none;margin-top:28px;max-width:34em}
+.other p{margin-bottom:14px}
+.other .facts{margin:16px 0 0}
+.nowin .hero .act{display:none}
+.nowin .other{display:block}
+
+/* Un tramo por juego, teñido con el color de su portada. */
+.game{--base:oklch(.17 .05 var(--h));position:relative;isolation:isolate;display:grid;align-items:center;min-height:clamp(480px,44vw,680px);padding:70px var(--gut);background:var(--base);overflow:hidden}
+.game .cover{position:absolute;z-index:-1;inset:0 0 0 auto;width:72%;overflow:hidden}
+.game .cover img{width:100%;height:var(--z,100%);max-width:none;object-fit:cover;object-position:var(--at,50%) 50%}
+.game .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,var(--base),transparent 55%)}
+.game:nth-child(even) .cover{inset:0 auto 0 0}
+.game:nth-child(even) .cover::after{background:linear-gradient(to left,var(--base),transparent 55%)}
+.game:nth-child(even) .about{margin-left:auto}
+.about{width:min(40%,480px)}
+.about h2{font-size:clamp(46px,6vw,84px)}
+.about>p{margin-top:14px;font-size:18px}
+.about .meta{margin-top:10px;font-size:16px;color:oklch(.87 .04 var(--h))}
+.news{margin-top:24px;padding:18px 20px;border-radius:15px;background:oklch(.25 .06 var(--h)/.92)}
+.news h3{font-size:20px}
+.news p{margin-top:6px;font-size:16px;color:oklch(.89 .03 var(--h))}
+
+.how{padding:clamp(64px,8vw,110px) var(--gut)}
+.how>*{max-width:1240px;margin-inline:auto}
+h2{font-size:clamp(34px,4vw,54px)}
+.how .grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(28px,4vw,60px);align-items:center;margin-top:36px}
+.how img{width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 1px #fff2,0 24px 60px #000a}
+.how dl{display:grid;gap:26px}
+.how dt{font:24px/1.15 var(--display)}
+.how dd{margin-top:6px;color:var(--quiet)}
+
+.install{background:var(--gold);color:var(--on-gold);padding:clamp(60px,7vw,100px) var(--gut)}
+.install>*{max-width:1240px;margin-inline:auto}
+.install .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,5vw,80px);align-items:center}
+.install p{margin-top:14px;max-width:36em}
+.install .cta{margin-top:28px;background:var(--on-gold);color:var(--gold);box-shadow:inset 0 -7px 0 #140b00}
+.install .facts{color:inherit}
+.install :focus-visible{outline-color:var(--on-gold)}
+.warn h3{font-size:26px}
+figure figcaption{margin-top:12px;font-size:15px}
+.dialog{max-width:500px;padding:26px 28px 24px;background:#0f5ea8;color:#fff;font:16px/1.45 "Segoe UI",system-ui,sans-serif;box-shadow:0 18px 44px #2b1a0066}
+.dialog b{display:block;font-size:24px;font-weight:400}
+.dialog p{margin-top:12px}
+.dialog u{display:inline-block;margin-top:10px;padding:2px 7px;border-radius:5px;outline:3px solid var(--gold);text-underline-offset:3px}
+.dialog div{display:flex;justify-content:flex-end;gap:10px;margin-top:26px}
+.dialog span{padding:7px 14px;border:2px solid #fff9}
+.dialog span:first-child{border-color:#fff;outline:3px solid var(--gold);outline-offset:2px}
+
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 32px;padding:34px var(--gut);color:var(--quiet)}
+footer a{display:inline-block;padding:10px 0}
+
+@media(max-width:820px){
+ .hero{min-height:0;padding:0 var(--gut) 52px}
+ .art{position:relative;inset:auto;height:clamp(300px,82vw,480px);margin:0 calc(var(--gut)*-1) -34px}
+ .art .a{clip-path:polygon(0 0,60% 0,43% 100%,0 100%);background-position:65% 0}
+ .art .b{clip-path:polygon(61.5% 0,100% 0,100% 100%,44.5% 100%);background-position:82% 30%}
+ .art::after{background:linear-gradient(to top,var(--ground),transparent 40%),linear-gradient(to bottom,#140f12c0,transparent 100px)}
+ .pitch{max-width:none}
+ .game{padding:0 var(--gut) 52px;min-height:0}
+ .game .cover,.game:nth-child(even) .cover{position:relative;inset:auto;width:auto;margin:0 calc(var(--gut)*-1) -40px;aspect-ratio:16/9}
+ .game .cover::after,.game:nth-child(even) .cover::after{background:linear-gradient(to top,var(--base),transparent 45%)}
+ .game:nth-child(even) .about{margin-left:0}
+ .about{width:auto;max-width:38em}
+ .how .grid,.install .grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:440px){.top nav a:first-child{display:none}.brand small{font-size:14px}.act .cta,.other .cta,.install .cta{width:100%;padding-inline:14px;font-size:23px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.6v14.8c0 .9 1 1.5 1.8 1l12-7.4c.8-.5.8-1.6 0-2l-12-7.4C5 1.1 4 1.7 4 2.6Z"/></svg>eGames <small>by Ecoding</small></div>
+  <nav aria-label="Secciones"><a href="#juegos">Juegos</a><a href="#instalar">Instalar</a></nav>
+</header>
+
+<main>
+<section class="hero">
+  <div class="art" aria-hidden="true"><div class="a"></div><div class="b"></div></div>
+  <div class="pitch">
+    <h1>Juega gratis los juegos de Ecoding</h1>
+    <p class="lead">eGames es la aplicación donde los descargas, los actualizas y los abres. Sin cuenta y sin pagos.</p>
+    <div class="act">
+      <a class="cta" href="https://games.ecoding.pe/download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5l5.5-5.5M4 21h16"/></svg>Descargar eGames</a>
+      <p class="facts">Windows de 64 bits<br><span class="ver">Versión 0.3.0</span>, <span class="size">3,5 MB</span></p>
+    </div>
+    <div class="other">
+      <p>eGames funciona en Windows. Copia el enlace y ábrelo en tu PC.</p>
+      <button class="cta" id="copy" type="button">Copiar enlace</button>
+      <p class="facts" role="status" id="copied">games.ecoding.pe</p>
+      <p class="facts"><a href="https://games.ecoding.pe/download">Descargar el instalador aquí</a></p>
+    </div>
+  </div>
+</section>
+
+<div id="juegos">
+  <section class="game" data-id="war" data-cover="37daf0505b2a7b25820cf14e179e9828a320eabb0eb25b27ae7d318fb09d70bd" style="--h:350;--at:88%">
+    <div class="cover"><img src="landing/war.webp" alt="" width="1260" height="540"></div>
+    <div class="about">
+      <h2>War</h2>
+      <p class="desc">Artillería por turnos en un Perú fantástico. Arma tu mochila, muévete con gancho y alas, y saca a tu rival de las cuevas.</p>
+      <p class="meta">Versión 1.1.0, 131 MB</p>
+      <div class="news"><h3>Lo nuevo</h3><p>Más de 200 armas nuevas para tu mochila. Partidas de cuatro con puntos y tiempo límite, más personajes, mapas nuevos y rivales más listos. El viento ahora viene apagado y puedes activarlo al crear la partida.</p></div>
+    </div>
+  </section>
+  <section class="game" data-id="sin-musica" data-cover="019cfb2e38eacafe59c943b588eaf62946492a39f99ff598d4f02c14942bbf21" style="--h:285;--at:42%;--z:140%">
+    <div class="cover"><img src="landing/sin-musica.webp" alt="" width="1260" height="540" loading="lazy"></div>
+    <div class="about">
+      <h2>Sin Música</h2>
+      <p class="desc">Juego de ritmo en 3D con estilo voxel. Corre al compás de 20 canciones incluidas o de las tuyas, rompe los obstáculos con tu arma y despierta al monstruo que le robó la música a cada mundo.</p>
+      <p class="meta">Versión 1.3.0, 206 MB</p>
+      <div class="news"><h3>Lo nuevo</h3><p>Ahora trae 20 canciones de Los Vecinos de Enfrente, listas para jugar. La Historia empieza con sus 12 capítulos con canción, y puedes cambiarlas por las tuyas o volver a las del juego. Aviso: tiene luces que parpadean; en Ajustes &gt; Luces puedes activar «Menos destellos».</p></div>
+    </div>
+  </section>
+</div>
+
+<section class="how">
+  <h2>Todos los juegos en una sola ventana</h2>
+  <div class="grid">
+    <img src="landing/app.webp" width="1600" height="1000" loading="lazy" alt="Ventana de eGames con Sin Música abierto, el botón Jugar y los dos juegos en el estante inferior">
+    <dl>
+      <div><dt>Instala con un botón</dt><dd>Eliges el juego y eGames lo descarga y lo deja listo para jugar.</dd></div>
+      <div><dt>Actualiza sin empezar de cero</dt><dd>Te avisa cuando sale una versión nueva y descarga solo los archivos que cambiaron.</dd></div>
+      <div><dt>Repara lo que falle</dt><dd>Si un juego no abre bien, Reparar revisa sus archivos y repone los dañados.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="install" id="instalar">
+  <div class="grid">
+    <div class="warn">
+      <h2>Si Windows te muestra un aviso</h2>
+      <p>Al abrir el instalador puede aparecer «Windows protegió su PC». Ocurre porque eGames todavía no tiene firma digital y Windows no reconoce quién lo publica.</p>
+      <p>Si lo descargaste de esta página, pulsa <strong>Más información</strong> y luego <strong>Ejecutar de todas formas</strong>. Si te lo pasaron por otro lado, bórralo y descárgalo aquí.</p>
+      <p>El código de eGames es abierto y puedes <a href="https://github.com/Ecoding-Games/ecg-app-launcher">revisarlo en GitHub</a>.</p>
+      <a class="cta" href="https://games.ecoding.pe/download">Descargar eGames</a>
+    </div>
+    <figure>
+      <div class="dialog" role="img" aria-label="Aviso de Windows con el enlace Más información y el botón Ejecutar de todas formas resaltados">
+        <b>Windows protegió su PC</b>
+        <p>SmartScreen impidió el inicio de una aplicación desconocida.</p>
+        <u>Más información</u>
+        <div><span>Ejecutar de todas formas</span><span>No ejecutar</span></div>
+      </div>
+      <figcaption>Dibujo del aviso. El botón Ejecutar de todas formas aparece después de pulsar Más información.</figcaption>
+    </figure>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="brand"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.6v14.8c0 .9 1 1.5 1.8 1l12-7.4c.8-.5.8-1.6 0-2l-12-7.4C5 1.1 4 1.7 4 2.6Z"/></svg>eGames <small>by Ecoding</small></div>
+  <a href="https://github.com/Ecoding-Games/ecg-app-launcher">Código en GitHub, licencia MIT</a>
+</footer>
+
+<script>
+{
+const $ = (s, el = document) => el.querySelector(s);
+const HOME = 'https://games.ecoding.pe/';
+if (!/Windows NT/.test(navigator.userAgent)) document.body.classList.add('nowin');
+$('#copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(HOME); $('#copied').textContent = 'Enlace copiado: games.ecoding.pe'; }
+  catch { $('#copied').textContent = 'Escribe esta dirección en tu PC: games.ecoding.pe'; }
+};
+
+// El HTML ya trae los juegos; esto lo pone al día con lo publicado.
+const json = async path => { const r = await fetch(path); if (!r.ok) throw Error(path + ' ' + r.status); return r.json(); };
+const mb = n => (n / 1e6).toLocaleString('es', { maximumFractionDigits: n < 1e7 ? 1 : 0 }) + ' MB';
+const hueOf = id => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+
+async function games() {
+  const { games } = JSON.parse((await json('/catalog.json')).content);
+  const box = $('#juegos'), model = $('.game').cloneNode(true);
+  const shown = games.filter(g => g.versions[g.channels.stable]);
+  if (!shown.length) return;
+  const keep = new Set(shown.map(g => g.id));
+  for (const el of [...box.children]) if (!keep.has(el.dataset.id)) el.remove();
+  for (const g of shown) {
+    let el = [...box.children].find(e => e.dataset.id === g.id);
+    if (!el) {
+      el = model.cloneNode(true);
+      el.dataset.id = g.id; el.dataset.cover = '';
+      el.style.cssText = '--h:' + hueOf(g.id);
+      $('.cover img', el).removeAttribute('src');
+    }
+    const version = g.channels.stable, v = g.versions[version], build = v.builds['windows-x86_64'];
+    $('h2', el).textContent = g.name;
+    $('.desc', el).textContent = g.description;
+    $('.meta', el).textContent = 'Versión ' + version;
+    $('.news p', el).textContent = v.notes || '';
+    $('.news', el).hidden = !v.notes;
+    if (g.cover && g.cover.sha256 !== el.dataset.cover) { el.style.removeProperty('--z'); el.style.removeProperty('--at'); $('.cover img', el).src = '/' + g.cover.sha256; }
+    box.append(el);
+    if (build) json('/' + build.sha256).then(m => {
+      $('.meta', el).textContent = 'Versión ' + version + ', ' + mb(m.files.reduce((s, f) => s + f.size, 0));
+    }).catch(console.warn);
+  }
+}
+async function launcher() {
+  const { version } = await json('/launcher.json');
+  $('.ver').textContent = 'Versión ' + version;
+  const size = +(await fetch('/download', { method: 'HEAD' })).headers.get('content-length');
+  if (size) $('.size').textContent = mb(size);
+}
+if (location.hostname === 'games.ecoding.pe' || location.hostname === 'localhost') { games().catch(console.warn); launcher().catch(console.warn); }
+}
+</script>
+</body>
+</html>

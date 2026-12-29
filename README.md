@@ -7,6 +7,7 @@ Launcher de escritorio de Ecoding Games. Instala, actualiza, repara y abre los j
 | `app/` | Interfaz (Svelte + TypeScript) y aplicación Tauri (`src-tauri/`) |
 | `crates/core/` | Catálogo firmado, descargas e instalación, sin interfaz |
 | `crates/publish/` | Herramienta que agrega juegos al catálogo y lo firma |
+| `web/` | Página de descarga; al cambiarla en `main` se publica en https://games.ecoding.pe |
 
 ## Cómo funciona
 

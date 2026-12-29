@@ -1,0 +1,35 @@
+# Publica la página de descarga (web/) en https://games.ecoding.pe
+name: Publicar página
+on:
+  push:
+    branches: [main, landing]
+    paths: ["web/**", ".github/workflows/web.yml"]
+permissions:
+  contents: read
+concurrency: publicar-pagina
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Subir a games.ecoding.pe
+        env:
+          BUCKET: ec-r2-games
+          AWS_ENDPOINT_URL: https://${{ vars.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          put() { aws s3 cp --only-show-errors "web/$1" "s3://$BUCKET/$1" --content-type "$2" --cache-control "$3"; }
+          for file in web/landing/*; do
+            case $file in
+              *.webp) type=image/webp ;;
+              *.png) type=image/png ;;
+              *.jpg) type=image/jpeg ;;
+              *.woff2) type=font/woff2 ;;
+              *) echo "::error::Tipo desconocido: $file"; exit 1 ;;
+            esac
+            put "${file#web/}" "$type" "public, max-age=3600"
+          done
+          # Al final, para que la página nunca apunte a archivos que aún no están.
+          put index.html "text/html; charset=utf-8" no-cache
