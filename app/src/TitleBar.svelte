@@ -1,12 +1,15 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { getVersion } from "@tauri-apps/api/app";
   import { onMount } from "svelte";
   import { android, appWindow } from "./api";
 
   let { children }: { children: Snippet } = $props();
   let maximized = $state(false);
+  let version = $state("");
 
   onMount(() => {
+    void getVersion().then((v) => (version = v));
     if (android) return;
     const sync = async () => (maximized = await appWindow.isMaximized());
     void sync();
@@ -19,6 +22,7 @@
   <h1 data-tauri-drag-region>
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.6v14.8c0 .9 1 1.5 1.8 1l12-7.4c.8-.5.8-1.6 0-2l-12-7.4C5 1.1 4 1.7 4 2.6Z" /></svg>
     eGames
+    {#if version}<small data-tauri-drag-region>{version}</small>{/if}
   </h1>
   {@render children()}
   {#if !android}
