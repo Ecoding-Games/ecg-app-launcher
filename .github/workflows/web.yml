@@ -2,7 +2,7 @@
 name: Publicar página
 on:
   push:
-    branches: [main, landing]
+    branches: [main]
     paths: ["web/**", ".github/workflows/web.yml"]
 permissions:
   contents: read
