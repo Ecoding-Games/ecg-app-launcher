@@ -983,6 +983,7 @@ dependencies = [
  "base64 0.22.1",
  "launcher-core",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-process",
