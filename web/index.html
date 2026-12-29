@@ -5,7 +5,7 @@
 <title>eGames by Ecoding</title>
 <meta name="claude:search" content="Página de descarga de eGames, el launcher gratuito de los juegos de Ecoding para Windows. Muestra los juegos War y Sin Música con sus portadas, cómo funciona el launcher y cómo instalarlo. Fondo oscuro con botón dorado.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Descarga eGames para Windows y juega gratis War, Sin Música y los próximos juegos de Ecoding.">
+<meta name="description" content="Descarga eGames para Windows y Android, y juega gratis War, Sin Música y los próximos juegos de Ecoding.">
 <meta name="theme-color" content="#140f12">
 <link rel="canonical" href="https://games.ecoding.pe/">
 <link rel="icon" type="image/png" href="landing/icon.png">
@@ -13,7 +13,7 @@
 <meta property="og:locale" content="es_PE">
 <meta property="og:site_name" content="eGames by Ecoding">
 <meta property="og:title" content="Juega gratis los juegos de Ecoding">
-<meta property="og:description" content="Descarga eGames para Windows: War, Sin Música y los que vengan, en un solo lugar.">
+<meta property="og:description" content="Descarga eGames para Windows y Android: War, Sin Música y los que vengan, en un solo lugar.">
 <meta property="og:url" content="https://games.ecoding.pe/">
 <meta property="og:image" content="https://games.ecoding.pe/landing/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -62,6 +62,11 @@ h1{font-size:clamp(42px,5.4vw,76px);text-shadow:0 .05em 0 #2d1620}
 .other .facts{margin:16px 0 0}
 .nowin .hero .act{display:none}
 .nowin .other{display:block}
+.android .hero .other{display:none}
+.droid{display:none}
+.android .hero .act.droid{display:flex}
+.android .install .droid{display:block}
+.android .win{display:none!important}
 
 /* Un tramo por juego, teñido con el color de su portada. */
 .game{--base:oklch(.17 .05 var(--h));position:relative;isolation:isolate;display:grid;align-items:center;min-height:clamp(480px,44vw,680px);padding:70px var(--gut);background:var(--base);overflow:hidden}
@@ -95,6 +100,9 @@ h2{font-size:clamp(34px,4vw,54px)}
 .install .cta{margin-top:28px;background:var(--on-gold);color:var(--gold);box-shadow:inset 0 -7px 0 #140b00}
 .install .facts{color:inherit}
 .install :focus-visible{outline-color:var(--on-gold)}
+.install ol{margin:18px 0 0;padding-left:1.3em;max-width:36em}
+.install li{margin-top:10px}
+.install .phone{max-width:1240px;margin-top:44px}
 .warn h3{font-size:26px}
 figure figcaption{margin-top:12px;font-size:15px}
 .dialog{max-width:500px;padding:26px 28px 24px;background:#0f5ea8;color:#fff;font:16px/1.45 "Segoe UI",system-ui,sans-serif;box-shadow:0 18px 44px #2b1a0066}
@@ -140,13 +148,17 @@ footer a{display:inline-block;padding:10px 0}
     <p class="lead">eGames es la aplicación donde los descargas, los actualizas y los abres. Sin cuenta y sin pagos.</p>
     <div class="act">
       <a class="cta" href="https://games.ecoding.pe/download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5l5.5-5.5M4 21h16"/></svg>Descargar eGames</a>
-      <p class="facts">Windows de 64 bits<br><span class="ver">Versión 0.3.0</span>, <span class="size">3,5 MB</span></p>
+      <p class="facts">Windows de 64 bits<br><span class="ver">Versión 0.3.0</span>, <span class="size">3,5 MB</span><br><a href="#instalar" class="also">También para Android</a></p>
+    </div>
+    <div class="act droid">
+      <a class="cta" href="https://games.ecoding.pe/android"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5l5.5-5.5M4 21h16"/></svg>Descargar eGames</a>
+      <p class="facts">Teléfonos Android de 64 bits<br><span class="aver">14 MB</span></p>
     </div>
     <div class="other">
-      <p>eGames funciona en Windows. Copia el enlace y ábrelo en tu PC.</p>
+      <p>eGames funciona en Windows y Android. Copia el enlace y ábrelo en tu PC o en tu teléfono.</p>
       <button class="cta" id="copy" type="button">Copiar enlace</button>
       <p class="facts" role="status" id="copied">games.ecoding.pe</p>
-      <p class="facts"><a href="https://games.ecoding.pe/download">Descargar el instalador aquí</a></p>
+      <p class="facts"><a href="https://games.ecoding.pe/download">Instalador para Windows</a> o <a href="https://games.ecoding.pe/android">APK para Android</a></p>
     </div>
   </div>
 </section>
@@ -178,14 +190,25 @@ footer a{display:inline-block;padding:10px 0}
     <img src="landing/app.webp" width="1600" height="1000" loading="lazy" alt="Ventana de eGames con Sin Música abierto, el botón Jugar y los dos juegos en el estante inferior">
     <dl>
       <div><dt>Instala con un botón</dt><dd>Eliges el juego y eGames lo descarga y lo deja listo para jugar.</dd></div>
-      <div><dt>Actualiza sin empezar de cero</dt><dd>Te avisa cuando sale una versión nueva y descarga solo los archivos que cambiaron.</dd></div>
+      <div><dt>Actualiza sin empezar de cero</dt><dd>Te avisa cuando sale una versión nueva y la instala por ti.</dd></div>
       <div><dt>Repara lo que falle</dt><dd>Si un juego no abre bien, Reparar revisa sus archivos y repone los dañados.</dd></div>
     </dl>
   </div>
 </section>
 
 <section class="install" id="instalar">
-  <div class="grid">
+  <div class="droid">
+    <h2>Cómo instalarlo en Android</h2>
+    <ol>
+      <li>Abre el archivo descargado, <strong>eGames.apk</strong>.</li>
+      <li>Si Android no te deja, permite instalar aplicaciones desde tu navegador y vuelve atrás.</li>
+      <li>En eGames, elige un juego. La primera vez te pedirá permiso para instalar aplicaciones: actívalo.</li>
+    </ol>
+    <p>Android avisa así con toda aplicación que no viene de Google Play. Si te pasaron el archivo por otro lado, bórralo y descárgalo aquí.</p>
+    <p>Al desinstalar un juego, Android también borra tus partidas.</p>
+    <a class="cta" href="https://games.ecoding.pe/android">Descargar eGames</a>
+  </div>
+  <div class="grid win">
     <div class="warn">
       <h2>Si Windows te muestra un aviso</h2>
       <p>Al abrir el instalador puede aparecer «Windows protegió su PC». Ocurre porque eGames todavía no tiene firma digital y Windows no reconoce quién lo publica.</p>
@@ -203,6 +226,7 @@ footer a{display:inline-block;padding:10px 0}
       <figcaption>Dibujo del aviso. El botón Ejecutar de todas formas aparece después de pulsar Más información.</figcaption>
     </figure>
   </div>
+  <p class="win phone"><strong>¿Juegas en un teléfono Android?</strong> Abre games.ecoding.pe desde ahí, o descarga el <a href="https://games.ecoding.pe/android">APK de eGames</a>.</p>
 </section>
 </main>
 
@@ -215,6 +239,8 @@ footer a{display:inline-block;padding:10px 0}
 {
 const $ = (s, el = document) => el.querySelector(s);
 const HOME = 'https://games.ecoding.pe/';
+const phone = /Android/.test(navigator.userAgent);
+if (phone) document.body.classList.add('android');
 if (!/Windows NT/.test(navigator.userAgent)) document.body.classList.add('nowin');
 $('#copy').onclick = async () => {
   try { await navigator.clipboard.writeText(HOME); $('#copied').textContent = 'Enlace copiado: games.ecoding.pe'; }
@@ -241,10 +267,10 @@ async function games() {
       el.style.cssText = '--h:' + hueOf(g.id);
       $('.cover img', el).removeAttribute('src');
     }
-    const version = g.channels.stable, v = g.versions[version], build = v.builds['windows-x86_64'];
+    const version = g.channels.stable, v = g.versions[version], build = v.builds[phone ? 'android-aarch64' : 'windows-x86_64'];
     $('h2', el).textContent = g.name;
     $('.desc', el).textContent = g.description;
-    $('.meta', el).textContent = 'Versión ' + version;
+    $('.meta', el).textContent = build ? 'Versión ' + version : phone ? 'Por ahora solo para Windows' : 'Solo para Android';
     $('.news p', el).textContent = v.notes || '';
     $('.news', el).hidden = !v.notes;
     if (g.cover && g.cover.sha256 !== el.dataset.cover) { el.style.removeProperty('--z'); el.style.removeProperty('--at'); $('.cover img', el).src = '/' + g.cover.sha256; }
@@ -255,6 +281,12 @@ async function games() {
   }
 }
 async function launcher() {
+  if (phone) {
+    const { games: [app] } = JSON.parse((await json('/egames-android/catalog.json')).content);
+    const size = +(await fetch('/android', { method: 'HEAD' })).headers.get('content-length');
+    $('.aver').textContent = 'Versión ' + app.channels.stable + (size ? ', ' + mb(size) : '');
+    return;
+  }
   const { version } = await json('/launcher.json');
   $('.ver').textContent = 'Versión ' + version;
   const size = +(await fetch('/download', { method: 'HEAD' })).headers.get('content-length');
