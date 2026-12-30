@@ -51,20 +51,17 @@ img{display:block;max-width:100%}
 .pitch{max-width:min(43vw,600px)}
 h1{font-size:clamp(42px,5.4vw,76px);text-shadow:0 .05em 0 #2d1620}
 .lead{margin-top:18px;max-width:25em;font-size:clamp(17px,1.5vw,20px);color:var(--quiet)}
-.act{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:30px}
+.act{display:flex;flex-wrap:wrap;gap:24px 20px;margin-top:30px}
+.get{display:grid;gap:12px;align-content:start}
+.get .cta{min-width:min(382px,100%)}
 .cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:68px;padding:0 32px 7px;border:0;border-radius:17px;background:var(--gold);color:var(--on-gold);font:26px/1.1 var(--display);text-decoration:none;cursor:pointer;box-shadow:inset 0 -7px 0 var(--gold-low),0 10px 26px #0007;transition:transform .12s,filter .12s}
 .cta:hover{filter:brightness(1.08);transform:translateY(-2px)}
 .cta:active{transform:translateY(2px);box-shadow:inset 0 -3px 0 var(--gold-low);padding-bottom:3px}
 .cta svg{width:24px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+/* El segundo botón va más discreto; el del dispositivo queda siempre primero. */
+.get+.get .cta{background:#140f12b3;color:var(--gold);box-shadow:inset 0 0 0 3px var(--gold);padding-bottom:0}
 .facts{color:var(--quiet);font-size:16px;line-height:1.45}
-.other{display:none;margin-top:28px;max-width:34em}
-.other p{margin-bottom:14px}
-.other .facts{margin:16px 0 0}
-.nowin .hero .act{display:none}
-.nowin .other{display:block}
-.android .hero .other{display:none}
 .droid{display:none}
-.android .hero .act.droid{display:flex}
 .android .install .droid{display:block}
 .android .win{display:none!important}
 
@@ -130,7 +127,7 @@ footer a{display:inline-block;padding:10px 0}
  .about{width:auto;max-width:38em}
  .how .grid,.install .grid{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:440px){.top nav a:first-child{display:none}.brand small{font-size:14px}.act .cta,.other .cta,.install .cta{width:100%;padding-inline:14px;font-size:23px}}
+@media(max-width:440px){.top nav a:first-child{display:none}.brand small{font-size:14px}.get{width:100%}.get .cta,.install .cta{min-width:0;width:100%;padding-inline:14px;font-size:23px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
@@ -147,18 +144,14 @@ footer a{display:inline-block;padding:10px 0}
     <h1>Juega gratis los juegos de Ecoding</h1>
     <p class="lead">eGames es la aplicación donde los descargas, los actualizas y los abres. Sin cuenta y sin pagos.</p>
     <div class="act">
-      <a class="cta" href="https://games.ecoding.pe/download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5l5.5-5.5M4 21h16"/></svg>Descargar eGames</a>
-      <p class="facts">Windows de 64 bits<br><span class="ver">Versión 0.3.0</span>, <span class="size">3,5 MB</span><br><a href="#instalar" class="also">También para Android</a></p>
-    </div>
-    <div class="act droid">
-      <a class="cta" href="https://games.ecoding.pe/android"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5l5.5-5.5M4 21h16"/></svg>Descargar eGames</a>
-      <p class="facts">Teléfonos Android de 64 bits<br><span class="aver">14 MB</span></p>
-    </div>
-    <div class="other">
-      <p>eGames funciona en Windows y Android. Copia el enlace y ábrelo en tu PC o en tu teléfono.</p>
-      <button class="cta" id="copy" type="button">Copiar enlace</button>
-      <p class="facts" role="status" id="copied">games.ecoding.pe</p>
-      <p class="facts"><a href="https://games.ecoding.pe/download">Instalador para Windows</a> o <a href="https://games.ecoding.pe/android">APK para Android</a></p>
+      <div class="get">
+        <a class="cta" href="https://games.ecoding.pe/download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5l5.5-5.5M4 21h16"/></svg>Descargar para Windows</a>
+        <p class="facts">Windows de 64 bits<br><span class="ver">Versión 0.4.0</span>, <span class="size">3,5 MB</span></p>
+      </div>
+      <div class="get" id="droid">
+        <a class="cta" href="https://games.ecoding.pe/android"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5l5.5-5.5M4 21h16"/></svg>Descargar para Android</a>
+        <p class="facts">Teléfonos Android de 64 bits<br><span class="aver">14 MB</span></p>
+      </div>
     </div>
   </div>
 </section>
@@ -238,14 +231,13 @@ footer a{display:inline-block;padding:10px 0}
 <script>
 {
 const $ = (s, el = document) => el.querySelector(s);
-const HOME = 'https://games.ecoding.pe/';
-const phone = /Android/.test(navigator.userAgent);
-if (phone) document.body.classList.add('android');
-if (!/Windows NT/.test(navigator.userAgent)) document.body.classList.add('nowin');
-$('#copy').onclick = async () => {
-  try { await navigator.clipboard.writeText(HOME); $('#copied').textContent = 'Enlace copiado: games.ecoding.pe'; }
-  catch { $('#copied').textContent = 'Escribe esta dirección en tu PC: games.ecoding.pe'; }
-};
+const agent = navigator.userAgent;
+// Con «Sitio para computadoras», un teléfono Android se presenta como Linux: lo delata la pantalla táctil.
+const phone = /Android/.test(agent) || (/Linux/.test(agent) && navigator.maxTouchPoints > 0);
+if (phone) {
+  document.body.classList.add('android');
+  $('.act').prepend($('#droid'));
+}
 
 // El HTML ya trae los juegos; esto lo pone al día con lo publicado.
 const json = async path => { const r = await fetch(path); if (!r.ok) throw Error(path + ' ' + r.status); return r.json(); };
@@ -280,19 +272,19 @@ async function games() {
     }).catch(console.warn);
   }
 }
-async function launcher() {
-  if (phone) {
-    const { games: [app] } = JSON.parse((await json('/egames-android/catalog.json')).content);
-    const size = +(await fetch('/android', { method: 'HEAD' })).headers.get('content-length');
-    $('.aver').textContent = 'Versión ' + app.channels.stable + (size ? ', ' + mb(size) : '');
-    return;
-  }
+const sizeOf = async path => +(await fetch(path, { method: 'HEAD' })).headers.get('content-length');
+async function windows() {
   const { version } = await json('/launcher.json');
   $('.ver').textContent = 'Versión ' + version;
-  const size = +(await fetch('/download', { method: 'HEAD' })).headers.get('content-length');
+  const size = await sizeOf('/download');
   if (size) $('.size').textContent = mb(size);
 }
-if (location.hostname === 'games.ecoding.pe' || location.hostname === 'localhost') { games().catch(console.warn); launcher().catch(console.warn); }
+async function android() {
+  const { games: [app] } = JSON.parse((await json('/egames-android/catalog.json')).content);
+  const size = await sizeOf('/android');
+  $('.aver').textContent = 'Versión ' + app.channels.stable + (size ? ', ' + mb(size) : '');
+}
+if (location.hostname === 'games.ecoding.pe' || location.hostname === 'localhost') for (const load of [games, windows, android]) load().catch(console.warn);
 }
 </script>
 </body>
