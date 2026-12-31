@@ -31,6 +31,12 @@ button:disabled { cursor: default; }
 .quiet { padding: 0.4rem 0.75rem; border-radius: 0.5rem; background: none; color: var(--quiet); }
 .quiet:hover:enabled { color: var(--text); background: var(--line); }
 .quiet:disabled { opacity: 0.6; }
+.switch { display: flex; align-items: center; gap: 0.5rem; }
+.switch::before {
+  content: ""; width: 1.9rem; height: 1.1rem; border-radius: 1rem;
+  background: radial-gradient(circle at 0.55rem 50%, var(--text) 0.36rem, transparent 0.4rem) var(--line);
+}
+.switch[aria-checked="true"]::before { background: radial-gradient(circle at 1.35rem 50%, var(--on-accent) 0.36rem, transparent 0.4rem) var(--accent); }
 
 /* Escena: la portada ocupa la ventana y se funde con el color del juego. */
 .scene { position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 72% 15%, oklch(0.55 0.14 var(--hue)), var(--base) 75%) var(--base); }

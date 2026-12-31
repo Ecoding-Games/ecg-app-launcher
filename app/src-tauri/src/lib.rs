@@ -140,8 +140,8 @@ async fn uninstall(app: AppHandle, launcher: State<'_, Launcher>, id: String) ->
 async fn launch(app: AppHandle, launcher: State<'_, Launcher>, id: String) -> Result<(), String> {
     let _guard = launcher.files.lock().await;
     launcher.ensure_closed(&id)?;
-    launcher.game(&id)?;
-    platform::launch(&app, &launcher, &id).await
+    let game = launcher.game(&id)?;
+    platform::launch(&app, &launcher, &game).await
 }
 
 /// El actualizador solo existe en los builds oficiales, que incluyen su configuración.
@@ -175,6 +175,7 @@ pub fn run() {
                 running: Mutex::default(),
                 files: tokio::sync::Mutex::default(),
             });
+            platform::setup(app.handle())?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -183,6 +184,10 @@ pub fn run() {
             uninstall,
             launch,
             updater_enabled,
+            #[cfg(not(target_os = "android"))]
+            desktop::discord_visible,
+            #[cfg(not(target_os = "android"))]
+            desktop::set_discord_visible,
             #[cfg(target_os = "android")]
             android::launcher_update,
             #[cfg(target_os = "android")]

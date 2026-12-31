@@ -20,6 +20,7 @@ tauri = { version = "2", features = [] }
 tokio.workspace = true
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
+presence = { path = "../../crates/presence" }
 tauri-plugin-process = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2"

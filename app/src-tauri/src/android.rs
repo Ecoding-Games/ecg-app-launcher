@@ -17,6 +17,10 @@ pub fn plugins(builder: Builder<Wry>, _context: &Context<Wry>) -> Builder<Wry> {
     builder.plugin(tauri_plugin_android_packages::init())
 }
 
+pub fn setup(_app: &AppHandle) -> tauri::Result<()> {
+    Ok(())
+}
+
 fn packages(app: &AppHandle) -> State<'_, Packages<Wry>> {
     app.state()
 }
@@ -71,8 +75,8 @@ pub async fn uninstall(app: &AppHandle, launcher: &Launcher, id: &str) -> Result
     launcher.library.uninstall(id).await.map_err(|e| e.to_string())
 }
 
-pub async fn launch(app: &AppHandle, launcher: &Launcher, id: &str) -> Result<(), String> {
-    packages(app).launch(&package(launcher, id).await?).await
+pub async fn launch(app: &AppHandle, launcher: &Launcher, game: &Game) -> Result<(), String> {
+    packages(app).launch(&package(launcher, &game.id).await?).await
 }
 
 async fn package(launcher: &Launcher, id: &str) -> Result<String, String> {

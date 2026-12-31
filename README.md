@@ -6,6 +6,7 @@ Launcher de escritorio de Ecoding Games. Instala, actualiza, repara y abre los j
 | --- | --- |
 | `app/` | Interfaz (Svelte + TypeScript) y aplicación Tauri (`src-tauri/`) |
 | `crates/core/` | Catálogo firmado, descargas e instalación, sin interfaz |
+| `crates/presence/` | Muestra en Discord a qué se juega (solo Windows) |
 | `crates/publish/` | Herramienta que agrega juegos al catálogo y lo firma |
 | `web/` | Página de descarga; al cambiarla en `main` se publica en https://games.ecoding.pe |
 
@@ -31,6 +32,8 @@ CATALOG_PUBLIC_KEY=<clave pública> npm run tauri dev
 
 En PowerShell, define la variable antes: `$env:CATALOG_PUBLIC_KEY = "<clave pública>"`.
 
+Para probar «Jugando a…» en Discord, define también `DISCORD_APP_ID` con el Application ID de eGames. Sin él, la opción no aparece.
+
 Pruebas: `cargo test --workspace` y `npm run check` dentro de `app/`.
 
 ## Preparar un juego
@@ -45,6 +48,8 @@ Pruebas: `cargo test --workspace` y `npm run check` dentro de `app/`.
    La portada llena la ventana del launcher: usa 2560 × 1100 px, con lo importante lejos del borde inferior, que se funde con el fondo.
 2. En la exportación de Windows, desactiva **Embed PCK** y fija **File Version** y **Product Version** en `1.0.0.0`. Si se dejan vacíos, Godot escribe la versión del proyecto en el `.exe` y cada actualización vuelve a descargar unos 100 MB del motor. Con esto solo cambia el `.pck`.
 3. Fija `application/config/custom_user_dir_name` antes de la primera versión, para que las partidas no cambien de carpeta.
+
+4. Para que Discord muestre su imagen, sube una cuadrada de 1024 × 1024 px en el [portal de Discord](https://discord.com/developers/applications), aplicación **eGames**, **Rich Presence → Art Assets**. Se llama como el `id`, con `_` en lugar de `-`: `mi_juego`.
 
 Para volver a una versión anterior: `publish channel --game mi-juego --version 1.0.0`.
 

@@ -12,6 +12,7 @@
   let error = $state<string | null>(null);
   let working = $state<{ id: string; done: number; total: number } | null>(null);
   let confirming = $state(false);
+  let discord = $state<boolean | null>(null);
   let update = $state<Awaited<ReturnType<typeof api.launcherUpdate>>>(null);
 
   const game = $derived(games.find((g) => g.id === selectedId) ?? games[0]);
@@ -50,6 +51,7 @@
     ];
     void refresh();
     void findUpdate();
+    void attempt(async () => void (discord = await api.discordVisible()));
     // Al volver a eGames, el jugador pudo haber quitado un juego desde el teléfono.
     const resumed = () => {
       if (!api.android || document.hidden || working !== null || updating) return;
@@ -122,6 +124,19 @@
     });
   }
 
+  async function showInDiscord(visible: boolean) {
+    const before = discord;
+    discord = visible;
+    await attempt(async () => {
+      try {
+        await api.setDiscordVisible(visible);
+      } catch (e) {
+        discord = before;
+        throw e;
+      }
+    });
+  }
+
   function select(id: string) {
     selectedId = id;
     confirming = false;
@@ -151,6 +166,11 @@
 
   <TitleBar>
     {#if offline}<span class="offline">Sin conexión</span>{/if}
+    {#if discord !== null}
+      <button class="quiet switch" role="switch" aria-checked={discord} onclick={() => showInDiscord(!discord)}>
+        Mostrar en Discord
+      </button>
+    {/if}
     <button class="quiet" onclick={refresh} disabled={loading || working !== null || updating}>
       {loading ? "Buscando…" : "Buscar actualizaciones"}
     </button>

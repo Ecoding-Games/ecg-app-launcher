@@ -36,6 +36,10 @@ export const install = (id: string) => invoke<void>("install", { id });
 export const uninstall = (id: string) => invoke<void>("uninstall", { id });
 export const launch = (id: string) => invoke<void>("launch", { id });
 
+/** Si Discord muestra a qué se juega; null si aquí no se puede. */
+export const discordVisible = async () => (android ? null : invoke<boolean | null>("discord_visible"));
+export const setDiscordVisible = (visible: boolean) => invoke<void>("set_discord_visible", { visible });
+
 export const onProgress = (run: (p: Progress) => void) =>
   listen<Progress>("progress", (e) => run(e.payload));
 export const onExit = (run: () => void) => listen("game-exited", run);

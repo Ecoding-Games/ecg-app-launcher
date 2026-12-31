@@ -1,0 +1,12 @@
+[package]
+name = "presence"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+discord-rich-presence = "1.2"
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile = "3"
