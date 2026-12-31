@@ -6,6 +6,7 @@ Launcher de escritorio de Ecoding Games. Instala, actualiza, repara y abre los j
 | --- | --- |
 | `app/` | Interfaz (Svelte + TypeScript) y aplicación Tauri (`src-tauri/`) |
 | `crates/core/` | Catálogo firmado, descargas e instalación, sin interfaz |
+| `crates/account/` | Cuenta de jugador: entrar con Discord, perfil y boletos (solo Windows) |
 | `crates/presence/` | Muestra en Discord a qué se juega (solo Windows) |
 | `crates/publish/` | Herramienta que agrega juegos al catálogo y lo firma |
 | `web/` | Página de descarga; al cambiarla en `main` se publica en https://games.ecoding.pe |
@@ -32,7 +33,7 @@ CATALOG_PUBLIC_KEY=<clave pública> npm run tauri dev
 
 En PowerShell, define la variable antes: `$env:CATALOG_PUBLIC_KEY = "<clave pública>"`.
 
-Para probar «Jugando a…» en Discord, define también `DISCORD_APP_ID` con el Application ID de eGames. Sin él, la opción no aparece.
+Para probar «Jugando a…» en Discord, define también `DISCORD_APP_ID` con el Application ID de eGames. Sin él, la opción no aparece. Para las cuentas de jugador, define `ACCOUNTS_URL` con la dirección del servicio.
 
 Pruebas: `cargo test --workspace` y `npm run check` dentro de `app/`.
 

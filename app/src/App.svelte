@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { fade } from "svelte/transition";
+  import Account from "./Account.svelte";
   import * as api from "./api";
   import TitleBar from "./TitleBar.svelte";
   import { hueFromCover, hueFromId } from "./mood";
@@ -174,6 +175,7 @@
     <button class="quiet" onclick={refresh} disabled={loading || working !== null || updating}>
       {loading ? "Buscando…" : "Buscar actualizaciones"}
     </button>
+    <Account />
   </TitleBar>
 
   <main>

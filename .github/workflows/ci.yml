@@ -18,4 +18,4 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: npm ci && npm run check && npm run build
         working-directory: app
-      - run: cargo test --locked -p launcher-core -p presence -p publish
+      - run: cargo test --locked -p launcher-core -p account -p presence -p publish

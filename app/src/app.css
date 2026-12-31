@@ -38,6 +38,45 @@ button:disabled { cursor: default; }
 }
 .switch[aria-checked="true"]::before { background: radial-gradient(circle at 1.35rem 50%, var(--on-accent) 0.36rem, transparent 0.4rem) var(--accent); }
 
+/* Cuenta */
+.avatar { display: inline-grid; place-items: center; width: 1.6rem; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(140deg, oklch(0.62 0.16 var(--hue)), oklch(0.4 0.13 var(--hue))); }
+.avatar.none { background: var(--line); }
+.avatar svg { width: 62%; fill: var(--text); }
+.player { display: flex; align-items: center; gap: 0.5rem; color: var(--text); font-weight: 600; }
+.player span { overflow: hidden; max-width: 14rem; text-overflow: ellipsis; white-space: nowrap; }
+.player .avatar { flex: none; max-width: none; }
+.player small { opacity: 0.7; font-weight: 400; }
+dialog { width: min(27rem, calc(100vw - 2rem)); margin: auto; padding: 1.75rem; border: 0; border-radius: 1rem; color: var(--text); background: oklch(0.22 0.05 var(--hue)); box-shadow: 0 1rem 4rem #000a; }
+dialog::backdrop { background: #0009; }
+dialog h2 { font: 1.9rem/1.1 var(--display); text-shadow: none; }
+dialog p { margin-top: 0.75rem; text-wrap: pretty; }
+dialog .fine { font-size: 0.9rem; color: var(--quiet); }
+dialog .problem { color: var(--bad); }
+dialog form { margin-top: 1rem; }
+dialog input:not([type="radio"], [type="checkbox"]) { display: block; width: 100%; margin-top: 0.35rem; padding: 0.6rem 0.8rem; border: 2px solid var(--line); border-radius: 0.6rem; font: inherit; color: inherit; background: var(--base); }
+dialog input:focus-visible { outline: 3px solid var(--text); outline-offset: 1px; }
+.link { padding: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+.link:hover { color: var(--text); }
+/* Al entrar, la frase de arriba ya dice qué se elige. */
+dialog p + fieldset legend { position: absolute; clip-path: inset(50%); }
+.discord { display: flex; align-items: center; justify-content: center; gap: 0.65rem; width: 100%; margin-top: 1.5rem; padding: 0.8rem 1.4rem; border-radius: 0.7rem; background: #5865f2; color: #fff; font-size: 1.1rem; font-weight: 600; }
+.discord:hover:enabled { background: #4752c4; }
+.discord:disabled { opacity: 0.6; }
+.discord svg { width: 1.5rem; fill: currentColor; }
+.guest { display: block; margin: 0.6rem auto 0; }
+dialog .legal { margin-top: 1rem; font-size: 0.8rem; text-align: center; }
+fieldset { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; margin-top: 1rem; padding: 0; border: 0; }
+legend { margin-bottom: 0.5rem; }
+fieldset label { position: relative; cursor: pointer; }
+fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+fieldset .avatar { width: 2.5rem; }
+fieldset input:checked + .avatar { box-shadow: 0 0 0 3px var(--accent); }
+fieldset input:focus-visible + .avatar { outline: 3px solid var(--text); outline-offset: 4px; }
+.choices { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1.25rem; }
+.choices .main { padding: 0.65rem 1.4rem; border-radius: 0.6rem; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.choices .main:disabled { opacity: 0.6; }
+.away { justify-content: space-between; padding-top: 1rem; border-top: 1px solid var(--line); }
+
 /* Escena: la portada ocupa la ventana y se funde con el color del juego. */
 .scene { position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 72% 15%, oklch(0.55 0.14 var(--hue)), var(--base) 75%) var(--base); }
 .scene::after {

@@ -40,6 +40,26 @@ export const launch = (id: string) => invoke<void>("launch", { id });
 export const discordVisible = async () => (android ? null : invoke<boolean | null>("discord_visible"));
 export const setDiscordVisible = (visible: boolean) => invoke<void>("set_discord_visible", { visible });
 
+export interface Profile {
+  /** null hasta que el jugador elige uno. */
+  nickname: string | null;
+  number: number | null;
+  avatar: string | null;
+}
+
+/** Cuenta de este equipo; null si este build no ofrece cuentas. */
+export const account = async () => (android ? null : invoke<{ profile: Profile | null } | null>("account"));
+/** Abre el navegador; el resultado llega por `onAccount` u `onAccountError`. */
+export const signIn = () => invoke<void>("sign_in");
+export const setProfile = (nickname: string, avatar: string) =>
+  invoke<Profile>("set_profile", { nickname, avatar });
+export const signOut = () => invoke<void>("sign_out");
+export const deleteAccount = () => invoke<void>("delete_account");
+export const onAccount = (run: (profile: Profile | null) => void) =>
+  listen<{ profile: Profile | null }>("account", (e) => run(e.payload.profile));
+export const onAccountError = (run: (message: string) => void) =>
+  listen<string>("account-error", (e) => run(e.payload));
+
 export const onProgress = (run: (p: Progress) => void) =>
   listen<Progress>("progress", (e) => run(e.payload));
 export const onExit = (run: () => void) => listen("game-exited", run);

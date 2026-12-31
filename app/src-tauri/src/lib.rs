@@ -1,5 +1,7 @@
 //! Ventana del launcher: comandos que usa la interfaz.
 
+#[cfg(not(target_os = "android"))]
+mod accounts;
 #[cfg(target_os = "android")]
 mod android;
 #[cfg(not(target_os = "android"))]
@@ -188,6 +190,16 @@ pub fn run() {
             desktop::discord_visible,
             #[cfg(not(target_os = "android"))]
             desktop::set_discord_visible,
+            #[cfg(not(target_os = "android"))]
+            accounts::account,
+            #[cfg(not(target_os = "android"))]
+            accounts::sign_in,
+            #[cfg(not(target_os = "android"))]
+            accounts::set_profile,
+            #[cfg(not(target_os = "android"))]
+            accounts::sign_out,
+            #[cfg(not(target_os = "android"))]
+            accounts::delete_account,
             #[cfg(target_os = "android")]
             android::launcher_update,
             #[cfg(target_os = "android")]

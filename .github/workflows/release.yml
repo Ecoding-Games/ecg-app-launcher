@@ -22,6 +22,7 @@ jobs:
         env:
           CATALOG_URL: https://games.ecoding.pe
           CATALOG_PUBLIC_KEY: ${{ vars.CATALOG_PUBLIC_KEY }}
+          ACCOUNTS_URL: https://cuentas.ecoding.pe
           DISCORD_APP_ID: "1588029317693046858"
           UPDATER_PUBLIC_KEY: ${{ vars.UPDATER_PUBLIC_KEY }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}

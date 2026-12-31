@@ -10,7 +10,7 @@ use presence::Presence;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Builder, Context, Emitter, Manager, Wry};
 
-use crate::{lock, Launcher};
+use crate::{accounts, lock, Launcher};
 
 /// Aplicación «eGames» en el portal de Discord. Es un dato público.
 const DISCORD_APP_ID: Option<&str> = option_env!("DISCORD_APP_ID");
@@ -35,6 +35,7 @@ struct Discord {
 }
 
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
+    accounts::setup(app);
     let Some(app_id) = DISCORD_APP_ID else { return Ok(()) };
     let path = app.path().app_local_data_dir()?.join(SETTINGS_FILE);
     let settings: Settings = std::fs::read(&path)
@@ -77,6 +78,8 @@ pub fn plugins(builder: Builder<Wry>, context: &Context<Wry>) -> Builder<Wry> {
                 let _ = window.set_focus();
             }
         }))
+        .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init());
     if context.config().plugins.0.contains_key("updater") {
         return builder.plugin(tauri_plugin_updater::Builder::new().build());
@@ -108,6 +111,7 @@ pub async fn launch(app: &AppHandle, launcher: &Launcher, game: &Game) -> Result
     if let Some(dir) = path.parent() {
         command.current_dir(dir);
     }
+    command.envs(accounts::identity(app, &game.id).await);
     let mut child = command.spawn().map_err(|e| format!("No se pudo abrir el juego: {e}"))?;
     let (app, id) = (app.clone(), game.id.clone());
     lock(&launcher.running).insert(id.clone());
